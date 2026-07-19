@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Cart | {{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="glass-panel" style="max-width: 800px; margin: 40px auto; padding: 40px; line-height: 1.6;">
+  <h1 style="font-family: var(--font-heading); margin-top: 0; margin-bottom: 20px; font-size: 2.2rem; color: var(--text-primary);">
+    {{ page_title }}
+  </h1>
+  <div style="color: var(--text-secondary); display: flex; flex-direction: column; gap: 15px; font-size: 1rem;">
+    {% for paragraph in paragraphs %}
+      <p>{{ paragraph }}</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

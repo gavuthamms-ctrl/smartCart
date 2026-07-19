@@ -12,6 +12,24 @@ app = FastAPI(
     version="1.0.0"
 )
 
+@app.on_event("startup")
+def startup_populate_db():
+    from .database import SessionLocal
+    from . import models
+    from .seed import seed_db
+    
+    db = SessionLocal()
+    try:
+        product_count = db.query(models.Product).count()
+        if product_count == 0:
+            print("[STARTUP] Database is empty. Running auto-seeding...")
+            seed_db()
+    except Exception as e:
+        print(f"[STARTUP] Error checking or seeding DB: {e}")
+    finally:
+        db.close()
+
+
 # Mount static folder
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 

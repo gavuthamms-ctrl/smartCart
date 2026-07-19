@@ -55,6 +55,16 @@ def get_feature_slide(db: Session):
 
 def get_deal_of_the_day(db: Session, limit: int = 8):
     now = datetime.datetime.utcnow()
+    # If a deal has expired, dynamically extend it so the countdown timer remains active
+    expired_deals = db.query(models.Product).filter(
+        models.Product.is_deal == True,
+        models.Product.deal_end_time <= now
+    ).all()
+    if expired_deals:
+        for deal in expired_deals:
+            deal.deal_end_time = now + datetime.timedelta(hours=6)
+        db.commit()
+
     deals = get_in_stock_products_query(db).filter(
         models.Product.is_deal == True,
         models.Product.deal_end_time > now
@@ -65,6 +75,7 @@ def get_deal_of_the_day(db: Session, limit: int = 8):
         seconds = int((d.deal_end_time - now).total_seconds())
         result.append(build_product_card(d, seconds_remaining=max(0, seconds)))
     return result
+
 
 def get_trending_now(db: Session, limit: int = 8):
     products = get_in_stock_products_query(db).order_by(
