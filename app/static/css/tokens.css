@@ -1,0 +1,31 @@
+:root {
+  --bg-base-start: #F7F8FA;
+  --bg-base-end: #ECEDF2;
+  --glass-tint-lavender: #E4E1FA;
+  --glass-tint-blue: #DCEBFF;
+  --glass-surface: rgba(255, 255, 255, 0.65);
+  --glass-surface-alt: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 8px 30px rgba(20, 20, 40, 0.08);
+  --accent-primary: #E8940C;
+  --accent-secondary: #1FAE7A;
+  --rating-gold: #F5A623;
+  --text-primary: #1B1E27;
+  --text-secondary: #6B7280;
+  --radius-card: 22px;
+  --radius-pill: 999px;
+  --font-heading: 'Space Grotesk', sans-serif;
+  --font-body: 'General Sans', sans-serif;
+  --font-price: 'Neue Montreal', sans-serif;
+  --error: #D64545;
+}
+
+body {
+  background: linear-gradient(180deg, var(--bg-base-start), var(--bg-base-end));
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}

@@ -1,0 +1,31 @@
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from .routers import auth, categories, pages, catalog, products, cart, wishlist, checkout, orders, admin, homepage
+from .database import engine, Base
+
+# Create DB Tables on startup if they don't exist
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(
+    title="Smart Cart API",
+    description="Backend API foundation for the dropshipping consumer electronics store.",
+    version="1.0.0"
+)
+
+# Mount static folder
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+
+# Register Routers
+app.include_router(auth.router)
+app.include_router(categories.router)
+app.include_router(homepage.router)
+app.include_router(catalog.router)
+app.include_router(products.router)
+app.include_router(cart.router)
+app.include_router(wishlist.router)
+app.include_router(checkout.router)
+app.include_router(orders.router)
+app.include_router(admin.router)
+
+# Mount pages rendering router last so it doesn't hijack API requests
+app.include_router(pages.router)

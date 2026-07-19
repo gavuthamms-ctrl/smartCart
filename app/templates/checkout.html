@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Cart | Secure Checkout{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/pages/checkout.css">
+{% endblock %}
+
+{% block content %}
+<div class="checkout-layout">
+  <!-- Progress Header -->
+  <div class="checkout-progress glass-panel">
+    <div class="progress-step active" id="prog-step-1">
+      <span class="step-num">1</span>
+      <span>Address</span>
+    </div>
+    <div style="width: 50px; height: 1px; background: rgba(0,0,0,0.1);"></div>
+    <div class="progress-step" id="prog-step-2">
+      <span class="step-num">2</span>
+      <span>Payment</span>
+    </div>
+    <div style="width: 50px; height: 1px; background: rgba(0,0,0,0.1);"></div>
+    <div class="progress-step" id="prog-step-3">
+      <span class="step-num">3</span>
+      <span>Review</span>
+    </div>
+  </div>
+
+  <!-- Left Column: Form Steps -->
+  <div class="checkout-form glass-panel">
+    <!-- Stock Warning Banner -->
+    <div id="stock-warning-banner" class="glass-panel" style="display: none; background: rgba(214, 69, 69, 0.1); border: 1px solid var(--error); padding: 15px; margin-bottom: 10px; border-radius: var(--radius-card);">
+      <h4 style="margin: 0 0 5px 0; color: var(--error);">⚠️ Inventory Alert</h4>
+      <p id="stock-warning-text" style="margin: 0; font-size: 0.85rem; color: var(--text-primary); line-height: 1.4;"></p>
+    </div>
+
+    <!-- Step 1: Address selection / creation -->
+    <div class="checkout-step-panel active" id="step-panel-1">
+      <h3>Select Shipping Address</h3>
+      <div class="address-grid" id="saved-addresses-list">
+        <!-- Injected dynamically -->
+      </div>
+      
+      <button class="btn-cta" style="margin-top: 10px; align-self: flex-start;" onclick="showNewAddressForm()">+ Add New Address</button>
+
+      <!-- New Address Form (Hidden by default) -->
+      <div id="new-address-form" style="display: none; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 20px; flex-direction: column; gap: 15px;">
+        <h4 style="margin: 0;">Add New Delivery Address</h4>
+        
+        <div class="form-field">
+          <label>Full Name</label>
+          <input type="text" id="addr-name" placeholder="John Doe">
+          <span id="err-name" class="error-text"></span>
+        </div>
+
+        <div style="display: flex; gap: 15px;">
+          <div class="form-field">
+            <label>Phone Number</label>
+            <input type="text" id="addr-phone" placeholder="10-digit number" maxlength="10">
+            <span id="err-phone" class="error-text"></span>
+          </div>
+          <div class="form-field">
+            <label>Pincode</label>
+            <input type="text" id="addr-pincode" placeholder="6-digit PIN" maxlength="6">
+            <span id="err-pincode" class="error-text"></span>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Address Line 1</label>
+          <input type="text" id="addr-line1" placeholder="Flat, House, Building, Apartment">
+          <span id="err-line1" class="error-text"></span>
+        </div>
+
+        <div style="display: flex; gap: 15px;">
+          <div class="form-field">
+            <label>City</label>
+            <input type="text" id="addr-city" placeholder="City">
+            <span id="err-city" class="error-text"></span>
+          </div>
+          <div class="form-field">
+            <label>State</label>
+            <input type="text" id="addr-state" placeholder="State">
+            <span id="err-state" class="error-text"></span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; align-items: center;">
+          <input type="checkbox" id="addr-default" style="width: auto; cursor: pointer; accent-color: var(--accent-primary);">
+          <label for="addr-default" style="font-size: 0.85rem; cursor: pointer;">Set as default address</label>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+          <button class="btn-cta" style="background: var(--text-primary); color: white;" onclick="submitNewAddress()">Save Address</button>
+          <button class="btn-cta" style="background: transparent; border: 1px solid var(--glass-border); color: var(--text-secondary);" onclick="hideNewAddressForm()">Cancel</button>
+        </div>
+      </div>
+
+      <button class="btn-cta" style="margin-top: 20px; align-self: flex-end;" onclick="goToStep(2)">Continue to Payment</button>
+    </div>
+
+    <!-- Step 2: Payment select + Coupon input -->
+    <div class="checkout-step-panel" id="step-panel-2">
+      <h3>Select Payment Method</h3>
+      
+      <div class="address-grid" style="gap: 15px;">
+        <label class="address-option-card">
+          <input type="radio" name="pay-method" value="cod" checked>
+          <div>
+            <h4 style="margin: 0 0 5px 0;">Cash on Delivery (COD)</h4>
+            <p style="margin: 0; font-size: 0.8rem; color: var(--text-secondary);">Pay in cash/UPI upon delivery. Free delivery above ₹499.</p>
+          </div>
+        </label>
+
+        <label class="address-option-card">
+          <input type="radio" name="pay-method" value="upi">
+          <div>
+            <h4 style="margin: 0 0 5px 0;">UPI (Instant Payment)</h4>
+            <p style="margin: 0; font-size: 0.8rem; color: var(--text-secondary);">Pay instantly using Google Pay, PhonePe, or BHIM.</p>
+          </div>
+        </label>
+
+        <label class="address-option-card">
+          <input type="radio" name="pay-method" value="card">
+          <div>
+            <h4 style="margin: 0 0 5px 0;">Credit / Debit Card</h4>
+            <p style="margin: 0; font-size: 0.8rem; color: var(--text-secondary);">Visa, Mastercard, RuPay cards supported.</p>
+          </div>
+        </label>
+      </div>
+
+      <div style="border-top: 1px solid rgba(0,0,0,0.05); padding-top: 20px; margin-top: 10px;">
+        <h4 style="margin: 0 0 10px 0;">Apply Coupon Code</h4>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="coupon-input" placeholder="COUPON CODE" style="background: white; border: 1px solid var(--glass-border); padding: 8px 12px; border-radius: 8px; font-family: var(--font-body); font-size: 0.9rem; text-transform: uppercase;">
+          <button class="btn-cta" onclick="applyCoupon()" style="min-height: 38px; padding: 6px 16px;">Apply</button>
+        </div>
+        <span id="coupon-error" class="error-text" style="display: block; margin-top: 6px;"></span>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; margin-top: 25px;">
+        <button class="btn-cta" style="background: transparent; border: 1px solid var(--glass-border); color: var(--text-secondary);" onclick="goToStep(1)">Back</button>
+        <button class="btn-cta" onclick="goToStep(3)">Continue to Review</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Final confirmation review -->
+    <div class="checkout-step-panel" id="step-panel-3">
+      <h3>Review & Place Order</h3>
+      
+      <div style="display: flex; flex-direction: column; gap: 15px;">
+        <div>
+          <h4 style="margin: 0 0 5px 0; color: var(--text-secondary); text-transform: uppercase; font-size: 0.75rem;">Shipping To:</h4>
+          <p id="review-shipping-address" style="margin: 0; font-weight: 500; font-size: 0.9rem; line-height: 1.4;">No address selected.</p>
+        </div>
+
+        <div>
+          <h4 style="margin: 0 0 5px 0; color: var(--text-secondary); text-transform: uppercase; font-size: 0.75rem;">Payment Method:</h4>
+          <p id="review-payment-method" style="margin: 0; font-weight: 500; font-size: 0.9rem; text-transform: capitalize;">COD</p>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; margin-top: 30px;">
+        <button class="btn-cta" style="background: transparent; border: 1px solid var(--glass-border); color: var(--text-secondary);" onclick="goToStep(2)">Back</button>
+        <button class="btn-cta" id="btn-place-order" onclick="submitPlaceOrder()" style="padding: 12px 30px;">Place Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Sticky Summary totals -->
+  <aside class="checkout-summary glass-panel">
+    <h3>Order Summary</h3>
+    
+    <div class="checkout-summary-items" id="summary-items-list">
+      <!-- Injected dynamically -->
+    </div>
+
+    <div style="border-top: 1px solid rgba(0,0,0,0.05); padding-top: 15px; display: flex; flex-direction: column; gap: 8px;">
+      <div class="summary-item-line">
+        <span>Cart Items Subtotal</span>
+        <span id="sum-subtotal">₹0</span>
+      </div>
+      <div class="summary-item-line" style="color: var(--accent-secondary);" id="coupon-applied-row">
+        <span>Coupon Discount</span>
+        <span id="sum-discount">-₹0</span>
+      </div>
+      <div class="summary-item-line">
+        <span>Delivery Fee</span>
+        <span id="sum-delivery">₹0</span>
+      </div>
+      <div class="summary-item-line" style="font-weight: bold; font-size: 1.15rem; color: var(--text-primary); border-top: 1px solid rgba(0,0,0,0.05); padding-top: 10px; margin-top: 5px;">
+        <span>Total Amount</span>
+        <span id="sum-total">₹0</span>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/checkout.js"></script>
+{% endblock %}

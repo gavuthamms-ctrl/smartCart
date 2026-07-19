@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Cart | My Wishlist{% endblock %}
+
+{% block extra_css %}
+<style>
+  .wishlist-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    margin-top: 20px;
+  }
+  .wishlist-header h1 {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    margin: 0;
+  }
+  .wishlist-grid {
+    display: grid;
+    grid-template-cols: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wishlist-layout">
+  <div class="wishlist-header">
+    <h1>My Wishlist</h1>
+  </div>
+
+  <div id="wishlist-empty-state" class="glass-panel" style="display: none; padding: 40px; text-align: center;">
+    <h3>Your wishlist is empty.</h3>
+    <p style="color: var(--text-secondary); margin-bottom: 20px;">Add items you love to keep track of their availability & prices.</p>
+    <a href="/products" class="btn-cta" style="text-decoration: none;">Browse Catalog</a>
+  </div>
+
+  <div class="wishlist-grid" id="wishlist-items-grid">
+    <!-- Wishlisted product cards injected here -->
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    await loadWishlist();
+  });
+
+  // Re-define renderProductCard for wishlist grid (copied from Module 2/3)
+  function renderProductCard(p, index = 0) {
+    const isOutOfStock = !p.is_in_stock;
+    const stockBadge = isOutOfStock 
+      ? `<span class="discount-badge" style="background: var(--text-secondary);">Out of Stock</span>` 
+      : (p.discount_percent > 0 ? `<span class="discount-badge">${p.discount_percent}% OFF</span>` : "");
+    
+    const socialBadge = p.social_proof_label 
+      ? `<div style="font-size: 0.75rem; font-weight: bold; color: var(--accent-secondary); margin-bottom: 2px;">🔥 ${p.social_proof_label}</div>` 
+      : "";
+
+    const buyButton = isOutOfStock
+      ? `<button class="btn-cta" style="background: var(--text-secondary); cursor: not-allowed;" disabled>Sold Out</button>`
+      : `<button class="btn-cta" onclick="event.preventDefault(); addToCartFromWishlist(${p.id})">Add to Cart</button>`;
+
+    const stars = "★".repeat(Math.round(p.rating_avg)) + "☆".repeat(5 - Math.round(p.rating_avg));
+
+    return `
+      <div class="product-card" style="opacity: 1; transform: translateY(0); transition-delay: ${index * 30}ms;" data-id="${p.id}">
+        <button class="wishlist-icon" onclick="event.preventDefault(); removeWishlist(${p.id})">❤️</button>
+        <a href="/products/${p.slug}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
+          <div class="product-card-img-wrapper">
+            <img src="${p.image}" alt="${p.title}">
+          </div>
+          ${socialBadge}
+          <h4 style="margin: 0; font-size: 0.95rem; font-family: var(--font-body); font-weight: 600; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+            ${p.title}
+          </h4>
+          <div class="rating">
+            <span>${stars}</span>
+            <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: normal;">(${p.rating_count})</span>
+          </div>
+          <div class="price-row">
+            <span class="price-selling">₹${p.selling_price}</span>
+            ${p.mrp > p.selling_price ? `<span class="price-mrp">₹${p.mrp}</span>` : ""}
+            ${stockBadge}
+          </div>
+          ${buyButton}
+        </a>
+      </div>
+    `;
+  }
+
+  async function loadWishlist() {
+    const grid = document.getElementById("wishlist-items-grid");
+    const emptyState = document.getElementById("wishlist-empty-state");
+
+    try {
+      const items = await window.API.getJSON("/api/wishlist");
+      if (!items || items.length === 0) {
+        grid.innerHTML = "";
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+      grid.innerHTML = items.map((it, idx) => renderProductCard(it, idx)).join("");
+    } catch (err) {
+      console.error("Failed to load wishlist:", err);
+      // Prompt log in if 401
+      if (err.status === 401) {
+        grid.innerHTML = `
+          <div class="glass-panel" style="padding: 40px; text-align: center; width: 100%;">
+            <h3>Authentication Required</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">Please log in to view your wishlist.</p>
+            <a href="/account" class="btn-cta" style="text-decoration: none;">Log In</a>
+          </div>
+        `;
+      }
+    }
+  }
+
+  async function removeWishlist(productId) {
+    try {
+      await window.API.deleteJSON(`/api/wishlist/${productId}`);
+      await loadWishlist();
+    } catch (err) {
+      console.error("Wishlist remove error:", err);
+    }
+  }
+
+  async function addToCartFromWishlist(productId) {
+    // Add default variant logic: fetch product details to retrieve first in-stock variant ID
+    try {
+      const p = await window.API.getJSON(`/api/products/${productId}`);
+      // Wait, endpoint is get by slug, but in getJSON we can resolve by querying the detail API
+      // Since wishlist item is mapped, we can fetch product by ID or details.
+      // Let's wire addToCart from window.Cart controller
+      if (window.Cart && window.Cart.addToCart) {
+        // Fetch product detail to get variants
+        const slug = p.title.toLowerCase().replace(" ", "-").replace("/", "-");
+        const details = await window.API.getJSON(`/api/products/${slug}`);
+        const activeVariant = details.variants.find(v => v.stock_qty > 0);
+        if (activeVariant) {
+          await window.Cart.addToCart(productId, activeVariant.id, 1);
+        } else {
+          alert("All variants of this product are currently out of stock.");
+        }
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Cart | Browse Premium Catalog{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/pages/plp.css">
+{% endblock %}
+
+{% block content %}
+<!-- Mobile Toggle Filters Button -->
+<div class="mobile-filter-bar">
+  <button id="mobile-filter-toggle" class="btn-cta" style="width: 100%;">
+    🔍 Filters & Sorting
+  </button>
+</div>
+
+<div class="plp-layout">
+  
+  <!-- Sidebar Filters -->
+  <aside class="plp-filters glass-panel" id="filters-sidebar">
+    <div class="sidebar-header">
+      <h3>Filters</h3>
+      <button id="mobile-filter-close" class="close-btn">&times;</button>
+    </div>
+
+    <!-- Category Label (shows current selected or static) -->
+    <div class="filter-group">
+      <h4>Price Range</h4>
+      <div class="price-inputs">
+        <input type="number" id="filter-price-min" placeholder="Min" min="0">
+        <span>to</span>
+        <input type="number" id="filter-price-max" placeholder="Max" min="0">
+      </div>
+      <button class="btn-cta" style="margin-top: 10px; width: 100%; min-height: 36px; padding: 6px 12px; font-size: 0.85rem;" onclick="applyPriceFilter()">Apply Price</button>
+    </div>
+
+    <div class="filter-group">
+      <h4>Brands</h4>
+      <div class="checkbox-list" id="facet-brands">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Ratings</h4>
+      <div class="radio-list" id="facet-ratings">
+        <label class="filter-radio-label">
+          <input type="radio" name="rating-filter" value="4" onclick="applyRatingFilter(4)">
+          <span>4★ & up</span>
+        </label>
+        <label class="filter-radio-label">
+          <input type="radio" name="rating-filter" value="3" onclick="applyRatingFilter(3)">
+          <span>3★ & up</span>
+        </label>
+        <label class="filter-radio-label">
+          <input type="radio" name="rating-filter" value="2" onclick="applyRatingFilter(2)">
+          <span>2★ & up</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Colors</h4>
+      <div class="color-swatches" id="facet-colors">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <h4>Discounts</h4>
+      <label class="filter-checkbox-label">
+        <input type="checkbox" id="filter-discount-40" onchange="toggleDiscountFilter(event)">
+        <span>40% off or more</span>
+      </label>
+    </div>
+
+    <button class="clear-all-btn" onclick="clearAllFilters()">Clear All Filters</button>
+  </aside>
+
+  <!-- Products Results Area -->
+  <main class="plp-results">
+    <div class="plp-header-title">
+      <h1 id="plp-category-title">Catalog</h1>
+    </div>
+
+    <div class="plp-toolbar glass-panel">
+      <div class="toolbar-info">
+        <span id="results-count">0 items found</span>
+      </div>
+
+      <div class="toolbar-chips" id="active-filter-chips">
+        <!-- Active filter chips render here -->
+      </div>
+
+      <div class="toolbar-sort">
+        <label for="sort-select" style="font-size: 0.85rem; color: var(--text-secondary);">Sort by:</label>
+        <select id="sort-select" onchange="handleSortChange(event)" style="background: white; border: 1px solid var(--glass-border); padding: 5px 10px; border-radius: 8px; font-family: var(--font-body); font-size: 0.85rem;">
+          <option value="popularity">Popularity</option>
+          <option value="price_low_high">Price: Low to High</option>
+          <option value="price_high_low">Price: High to Low</option>
+          <option value="newest">Newest Launches</option>
+          <option value="rating">Customer Rating</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Empty State View -->
+    <div id="plp-empty-state" class="glass-panel" style="display: none; padding: 40px; text-align: center; margin-top: 20px;">
+      <h3>No products matched your search.</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">Try clearing filters or explore our main categories:</p>
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <a href="/products?category=earbuds" class="chip glass-panel" style="text-decoration: none; color: var(--text-primary);">Earbuds</a>
+        <a href="/products?category=neckbands" class="chip glass-panel" style="text-decoration: none; color: var(--text-primary);">Neckbands</a>
+        <a href="/products?category=smartwatches" class="chip glass-panel" style="text-decoration: none; color: var(--text-primary);">Smartwatches</a>
+      </div>
+    </div>
+
+    <!-- Grid of products -->
+    <div class="plp-grid" id="product-grid">
+      <!-- Reused product card elements populates here -->
+    </div>
+
+    <!-- Loading Sentinel for Infinite Scroll -->
+    <div id="plp-loading-sentinel" style="height: 50px; text-align: center; padding: 20px; font-weight: bold; color: var(--text-secondary); display: none;">
+      Loading next page...
+    </div>
+  </main>
+
+</div>
+
+<!-- Header suggestions popover anchor logic is handled in plp.js on base.html's input -->
+<div id="search-suggestions-dropdown" class="search-suggest-dropdown glass-panel" style="display: none;">
+  <!-- Autocomplete results rendered dynamically -->
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/plp.js"></script>
+{% endblock %}

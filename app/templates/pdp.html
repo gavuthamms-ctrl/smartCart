@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Cart | Product Details{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/pages/pdp.css">
+{% endblock %}
+
+{% block content %}
+<div class="pdp-layout" id="pdp-container" style="display: none;">
+  <!-- Left Column: Gallery & Details -->
+  <div class="pdp-left-col">
+    <!-- Gallery -->
+    <section class="pdp-gallery glass-panel">
+      <div class="main-image-container" id="pdp-main-img-wrapper" onmousemove="zoomMainImage(event)" onmouseleave="resetZoomImage()">
+        <img id="pdp-main-img" src="/static/images/placeholder.jpg" alt="Product Image">
+      </div>
+      <div class="thumbnail-strip" id="pdp-thumbnails">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- Details Tab Content -->
+    <section class="pdp-tabs glass-panel" style="margin-top: 25px;">
+      <nav class="pdp-tabs-nav">
+        <button class="tab-nav-btn active" onclick="switchTab('description')">Description</button>
+        <button class="tab-nav-btn" onclick="switchTab('specs')">Specifications</button>
+        <button class="tab-nav-btn" onclick="switchTab('reviews')">Reviews</button>
+      </nav>
+      <div class="tab-content" id="tab-content-area" style="padding-top: 15px;">
+        <!-- Swapped client side -->
+      </div>
+    </section>
+  </div>
+
+  <!-- Right Column: Sticky Buybox -->
+  <aside class="pdp-buybox glass-panel" id="pdp-buybox-panel">
+    <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--accent-primary); font-weight: bold; margin-bottom: 5px;" id="pdp-brand">
+      Brand
+    </div>
+    <h1 style="margin: 0 0 10px 0; font-family: var(--font-heading); font-size: 1.8rem; line-height: 1.2;" id="pdp-title">
+      Product Title
+    </h1>
+    
+    <div class="rating-row" style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+      <span style="color: var(--rating-gold); font-size: 1.1rem;" id="pdp-stars">★★★★★</span>
+      <span style="font-size: 0.85rem; color: var(--text-secondary);" id="pdp-reviews-count">(0 Reviews)</span>
+    </div>
+
+    <div class="price-row" style="display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px;">
+      <span class="price-selling" style="font-size: 1.8rem; font-weight: bold; color: var(--text-primary);" id="pdp-selling-price">₹0</span>
+      <span class="price-mrp" style="font-size: 1.2rem; color: var(--text-secondary); text-decoration: line-through;" id="pdp-mrp">₹0</span>
+      <span class="discount-badge" id="pdp-discount">0% OFF</span>
+    </div>
+
+    <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px;" id="pdp-short-desc">
+      Short Description
+    </p>
+
+    <!-- Variant Swatches -->
+    <div class="variant-selector" style="margin-bottom: 20px;">
+      <h4 style="margin: 0 0 8px 0; font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary);">Color</h4>
+      <div class="color-swatches" id="pdp-swatches">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <!-- Pincode estimate -->
+    <div class="pincode-check" style="margin-bottom: 25px; display: flex; flex-direction: column; gap: 8px;">
+      <h4 style="margin: 0; font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary);">Delivery Estimate</h4>
+      <div style="display: flex; gap: 8px;">
+        <input type="text" id="pdp-pincode-input" placeholder="Enter Pincode" maxlength="6" style="background: white; border: 1px solid var(--glass-border); padding: 8px 12px; border-radius: 8px; font-family: var(--font-body); font-size: 0.9rem; width: 100%;">
+        <button class="btn-cta" onclick="checkDeliveryEstimate()" style="min-height: 38px; padding: 6px 16px;">Check</button>
+      </div>
+      <div id="pdp-delivery-estimate-result" style="font-size: 0.85rem; font-weight: 500; margin-top: 4px;"></div>
+    </div>
+
+    <!-- Stock and Cta buttons block -->
+    <div class="buybox-actions" style="display: flex; flex-direction: column; gap: 12px;">
+      <div id="pdp-stock-status" style="font-weight: bold; font-size: 0.9rem;">
+        In Stock
+      </div>
+
+      <!-- Action buttons wrapper -->
+      <div id="pdp-action-buttons" style="display: flex; gap: 10px; width: 100%;">
+        <button class="btn-cta" style="flex: 1;" onclick="handleAddToCartClick()">Add to Cart</button>
+        <button class="btn-cta btn-buy-now" style="flex: 1; background: var(--text-primary); color: white;" onclick="handleBuyNowClick()">Buy Now</button>
+      </div>
+
+      <!-- Wishlist toggle -->
+      <button class="wishlist-toggle" onclick="handlePdpWishlistClick()" id="pdp-wishlist-btn" style="background: white; border: 1px solid var(--glass-border); padding: 10px; border-radius: 8px; font-family: var(--font-body); font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: background 150ms ease;">
+        <span id="pdp-wishlist-heart">♡</span> Add to Wishlist
+      </button>
+
+      <!-- Notify Me box (hidden by default) -->
+      <div id="pdp-notify-me-box" style="display: none; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 15px;">
+        <h4 style="margin: 0 0 6px 0; font-size: 0.85rem; color: var(--accent-primary);">Get Notified When Back In Stock</h4>
+        <div style="display: flex; gap: 8px;">
+          <input type="email" id="pdp-notify-email" placeholder="Enter your email" style="background: white; border: 1px solid var(--glass-border); padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; width: 100%;">
+          <button class="btn-cta" onclick="submitNotifyMe()" style="min-height: 38px; padding: 6px 12px; font-size: 0.85rem;">Notify</button>
+        </div>
+        <div id="pdp-notify-status" style="font-size: 0.8rem; margin-top: 5px; font-weight: 500;"></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- Related Products section -->
+<section class="pdp-related" style="margin-top: 40px; display: none;" id="pdp-related-section">
+  <h2 style="font-family: var(--font-heading); margin-bottom: 20px;">You May Also Like</h2>
+  <div style="position: relative;">
+    <button class="scroll-arrow arrow-left" onclick="scrollRail('pdp-related-rail', -1)">&larr;</button>
+    <button class="scroll-arrow arrow-right" onclick="scrollRail('pdp-related-rail', 1)">&rarr;</button>
+    <div class="scroll-rail" id="pdp-related-rail">
+      <!-- Related Product cards -->
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/pdp.js"></script>
+{% endblock %}

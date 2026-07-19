@@ -1,0 +1,298 @@
+// Homepage DOM Controller for Smart Cart
+
+document.addEventListener("DOMContentLoaded", async () => {
+  // Initialize components
+  await loadHeroSlides();
+  await loadCategoriesRail();
+  await loadDeals();
+  await loadTrending();
+  await loadFeatureBanner();
+  await loadTopPicks();
+  await loadTrustReviews();
+  
+  // Initialize animations
+  initScrollReveal();
+});
+
+// ==========================================
+// RENDER PRODUCT CARD COMPONENT (Shared)
+// ==========================================
+function renderProductCard(p, index = 0) {
+  const isOutOfStock = !p.is_in_stock;
+  const stockBadge = isOutOfStock 
+    ? `<span class="discount-badge" style="background: var(--text-secondary);">Out of Stock</span>` 
+    : (p.discount_percent > 0 ? `<span class="discount-badge">${p.discount_percent}% OFF</span>` : "");
+  
+  const socialBadge = p.social_proof_label 
+    ? `<div style="font-size: 0.75rem; font-weight: bold; color: var(--accent-secondary); margin-bottom: 2px;">🔥 ${p.social_proof_label}</div>` 
+    : "";
+
+  const buyButton = isOutOfStock
+    ? `<button class="btn-cta" style="background: var(--text-secondary); cursor: not-allowed;" disabled>Sold Out</button>`
+    : `<button class="btn-cta" onclick="event.preventDefault(); addToCartStub(${p.id})">Add to Cart</button>`;
+
+  const stars = "★".repeat(Math.round(p.rating_avg)) + "☆".repeat(5 - Math.round(p.rating_avg));
+
+  return `
+    <div class="product-card" style="transition-delay: ${index * 50}ms;" data-id="${p.id}">
+      <button class="wishlist-icon" onclick="event.preventDefault(); toggleWishlistStub(${p.id})">❤️</button>
+      <a href="/products/${p.slug}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
+        <div class="product-card-img-wrapper">
+          <img src="${p.image}" alt="${p.title}">
+        </div>
+        ${socialBadge}
+        <h4 style="margin: 0; font-size: 0.95rem; font-family: var(--font-body); font-weight: 600; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+          ${p.title}
+        </h4>
+        <div class="rating">
+          <span>${stars}</span>
+          <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: normal;">(${p.rating_count})</span>
+        </div>
+        <div class="price-row">
+          <span class="price-selling">₹${p.selling_price}</span>
+          ${p.mrp > p.selling_price ? `<span class="price-mrp">₹${p.mrp}</span>` : ""}
+          ${stockBadge}
+        </div>
+        ${buyButton}
+      </a>
+    </div>
+  `;
+}
+
+// ==========================================
+// SCROLL-REVEAL & ACCESSIBILITY HANDLER
+// ==========================================
+function initScrollReveal() {
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = document.querySelectorAll(".reveal-section");
+
+  if (prefersReduced) {
+    sections.forEach(s => s.classList.add("is-visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add("is-visible");
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  sections.forEach(s => observer.observe(s));
+}
+
+// ==========================================
+// API DYNAMIC DATA LOADERS
+// ==========================================
+async function loadHeroSlides() {
+  const container = document.getElementById("hero-slides-container");
+  try {
+    const slides = await window.API.getJSON("/api/homepage/hero");
+    if (!slides || slides.length === 0) return;
+    
+    container.innerHTML = slides.map((s, idx) => `
+      <div class="hero-slide" style="background-image: url('${s.image_url}');">
+        <div class="hero-slide-overlay">
+          ${s.discount_label ? `<span class="chip" style="background: var(--accent-primary); color: white; font-weight: bold; margin-bottom: 15px; align-self: flex-start;">${s.discount_label}</span>` : ""}
+          <h1>${s.headline}</h1>
+          <p>${s.subheadline || ""}</p>
+          <a href="${s.link_target}" class="btn-cta" style="align-self: flex-start;">Shop Now</a>
+        </div>
+      </div>
+    `).join("");
+  } catch (err) {
+    console.error("Failed to load hero slides:", err);
+  }
+}
+
+// Global variable for current hero slide index
+let currentHeroIndex = 0;
+window.scrollHero = (dir) => {
+  const container = document.getElementById("hero-slides-container");
+  const slides = container.querySelectorAll(".hero-slide");
+  if (slides.length === 0) return;
+  
+  currentHeroIndex = (currentHeroIndex + dir + slides.length) % slides.length;
+  container.scrollTo({
+    left: slides[currentHeroIndex].offsetLeft,
+    behavior: "smooth"
+  });
+};
+
+async function loadCategoriesRail() {
+  const container = document.getElementById("category-chips-container");
+  try {
+    const categories = await window.API.getJSON("/api/categories");
+    container.innerHTML = categories.map(c => `
+      <a href="/products?category=${c.slug}" class="chip glass-panel" style="text-decoration: none; color: var(--text-primary); font-weight: 500; font-size: 0.9rem; transition: background 150ms ease;">
+        📁 ${c.name}
+      </a>
+    `).join("");
+  } catch (err) {
+    console.error("Failed to load categories:", err);
+  }
+}
+
+async function loadDeals() {
+  const container = document.getElementById("deal-cards");
+  try {
+    const deals = await window.API.getJSON("/api/homepage/deal-of-the-day");
+    if (!deals || deals.length === 0) {
+      document.getElementById("deal-of-the-day").style.display = "none";
+      return;
+    }
+
+    container.innerHTML = deals.map((d, idx) => renderProductCard(d, idx)).join("");
+    
+    // Set up ticking countdown based on first deal's seconds remaining
+    const firstDeal = deals.find(d => d.seconds_remaining > 0);
+    if (firstDeal) {
+      startCountdown(firstDeal.seconds_remaining);
+    }
+  } catch (err) {
+    console.error("Failed to load deals:", err);
+  }
+}
+
+function startCountdown(seconds) {
+  const timerSpan = document.getElementById("global-deal-timer");
+  let timeLeft = seconds;
+
+  const interval = setInterval(() => {
+    if (timeLeft <= 0) {
+      clearInterval(interval);
+      timerSpan.textContent = "Deal Ended";
+      return;
+    }
+    timeLeft--;
+    
+    const h = Math.floor(timeLeft / 3600).toString().padStart(2, "0");
+    const m = Math.floor((timeLeft % 3600) / 60).toString().padStart(2, "0");
+    const s = Math.floor(timeLeft % 60).toString().padStart(2, "0");
+    
+    timerSpan.textContent = `${h}:${m}:${s}`;
+  }, 1000);
+}
+
+async function loadTrending() {
+  const container = document.getElementById("trending-cards");
+  try {
+    const trending = await window.API.getJSON("/api/homepage/trending");
+    container.innerHTML = trending.map((t, idx) => renderProductCard(t, idx)).join("");
+  } catch (err) {
+    console.error("Failed to load trending:", err);
+  }
+}
+
+async function loadFeatureBanner() {
+  const banner = document.getElementById("feature-banner");
+  try {
+    const feature = await window.API.getJSON("/api/homepage/feature");
+    if (!feature) {
+      banner.style.display = "none";
+      return;
+    }
+    
+    banner.innerHTML = `
+      <div class="feature-banner-card" style="background-image: url('${feature.image_url}');">
+        <div class="feature-banner-overlay">
+          ${feature.discount_label ? `<span class="chip" style="background: var(--accent-secondary); color: white; font-weight: bold; margin-bottom: 12px;">${feature.discount_label}</span>` : ""}
+          <h2>${feature.headline}</h2>
+          <p style="max-width: 500px; margin: 0 0 20px 0; font-size: 1rem; color: rgba(255,255,255,0.9);">${feature.subheadline || ""}</p>
+          <a href="${feature.link_target}" class="btn-cta">Explore Launch</a>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    console.error("Failed to load feature banner:", err);
+  }
+}
+
+async function loadTopPicks() {
+  const container = document.getElementById("picks-grid-container");
+  try {
+    const picks = await window.API.getJSON("/api/homepage/top-picks");
+    container.innerHTML = picks.map((p, idx) => renderProductCard(p, idx)).join("");
+  } catch (err) {
+    console.error("Failed to load top picks:", err);
+  }
+}
+
+async function loadTrustReviews() {
+  const container = document.getElementById("reviews-cards");
+  try {
+    const reviews = await window.API.getJSON("/api/homepage/trust-reviews");
+    container.innerHTML = reviews.map(r => {
+      const stars = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
+      return `
+        <div class="review-card">
+          <div class="review-card-header">
+            <img src="${r.photo_url || '/static/images/placeholder.jpg'}" alt="${r.reviewer_name}">
+            <div>
+              <h5 style="margin: 0; font-family: var(--font-body); font-weight: bold;">${r.reviewer_name}</h5>
+              <div style="color: var(--rating-gold); font-size: 0.8rem;">${stars}</div>
+            </div>
+          </div>
+          <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+            "${r.text}"
+          </p>
+          <div style="font-size: 0.75rem; color: var(--text-primary); font-weight: bold; margin-top: auto; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 8px;">
+            Reviewed: ${r.product_title}
+            ${r.verified_purchase ? `<span style="color: var(--accent-secondary); margin-left: 5px;">✓ Verified Purchase</span>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+  } catch (err) {
+    console.error("Failed to load reviews:", err);
+  }
+}
+
+// ==========================================
+// SCROLL RAIL CONTROLLER (Left/Right)
+// ==========================================
+window.scrollRail = (id, direction) => {
+  const container = document.getElementById(id);
+  if (!container) return;
+  const scrollAmount = 260 * 2; // scroll roughly 2 cards
+  container.scrollBy({
+    left: direction * scrollAmount,
+    behavior: "smooth"
+  });
+};
+
+// ==========================================
+// NEWSLETTER NEWS SIGNUP
+// ==========================================
+window.handleSubscribe = async (e) => {
+  e.preventDefault();
+  const emailInput = document.getElementById("subscriber-email");
+  const statusPara = document.getElementById("subscription-status");
+  const email = emailInput.value;
+
+  statusPara.style.color = "var(--text-primary)";
+  statusPara.textContent = "Joining list...";
+
+  try {
+    const res = await window.API.postJSON("/api/homepage/newsletter", { email });
+    statusPara.style.color = "var(--accent-secondary)";
+    statusPara.textContent = res.message;
+    emailInput.value = "";
+  } catch (err) {
+    statusPara.style.color = "var(--accent-primary)";
+    statusPara.textContent = err.message || "Failed to subscribe. Please try again.";
+  }
+};
+
+// ==========================================
+// INTERACTIVE STUBS (Add to Cart / Wishlist)
+// ==========================================
+window.addToCartStub = (id) => {
+  console.log(`Add to Cart Clicked for Product ID: ${id}. Real logic wired in Module 4.`);
+};
+
+window.toggleWishlistStub = (id) => {
+  console.log(`Wishlist Toggle Clicked for Product ID: ${id}. Real logic wired in Module 4.`);
+};

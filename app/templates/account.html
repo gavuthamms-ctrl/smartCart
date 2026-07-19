@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Cart | My Account{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/pages/checkout.css">
+<style>
+  .account-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 30px;
+    margin-top: 20px;
+  }
+  .account-sidebar {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .account-sidebar-btn {
+    background: transparent;
+    border: none;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-align: left;
+    padding: 10px;
+    border-radius: 8px;
+    transition: background 150ms, color 150ms;
+  }
+  .account-sidebar-btn:hover, .account-sidebar-btn.active {
+    background: rgba(0,0,0,0.04);
+    color: var(--text-primary);
+  }
+  .account-panel {
+    display: none;
+    padding: 30px;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .account-panel.active {
+    display: flex;
+  }
+  .order-history-card {
+    display: flex;
+    gap: 15px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    padding-bottom: 15px;
+    align-items: center;
+    cursor: pointer;
+  }
+  .order-history-card img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: white;
+  }
+  .order-status-badge {
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+  .badge-placed { background: rgba(0,0,0,0.05); color: var(--text-primary); }
+  .badge-confirmed { background: rgba(31,174,122,0.1); color: var(--accent-secondary); }
+  .badge-shipped { background: rgba(232,148,12,0.1); color: var(--accent-primary); }
+  .badge-delivered { background: #dcfce7; color: #15803d; }
+  .badge-cancelled { background: #fee2e2; color: var(--error); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="account-layout">
+  <!-- Sidebar navigation -->
+  <aside class="account-sidebar glass-panel">
+    <button class="account-sidebar-btn active" onclick="switchPanel('orders')">📋 Order History</button>
+    <button class="account-sidebar-btn" onclick="switchPanel('addresses')">🏠 Saved Addresses</button>
+    <button class="account-sidebar-btn" onclick="logoutCustomer()">🚪 Log Out</button>
+  </aside>
+
+  <!-- Panel: Order History -->
+  <main class="account-panel glass-panel active" id="panel-orders">
+    <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.4rem;">Order History</h3>
+    <div id="orders-list-container" style="display: flex; flex-direction: column; gap: 15px;">
+      <!-- Orders loaded dynamically -->
+    </div>
+
+    <!-- Order Detail View Overlay modal container (hidden by default) -->
+    <div id="order-detail-overlay-view" style="display: none; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 20px; flex-direction: column; gap: 15px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h4 style="margin: 0;" id="detail-order-number">Order Details</h4>
+        <button class="btn-cta" onclick="hideOrderDetail()" style="min-height: 30px; padding: 4px 10px; font-size: 0.8rem;">Back to list</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 280px; gap: 20px;">
+        <!-- Left: Items list & address -->
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+          <div id="detail-items-list" style="display: flex; flex-direction: column; gap: 12px;"></div>
+          <div id="detail-delivery-address" style="background: rgba(0,0,0,0.02); padding: 15px; border-radius: 8px; font-size: 0.85rem; line-height: 1.4;"></div>
+        </div>
+
+        <!-- Right: Status History Timeline -->
+        <div style="background: rgba(0,0,0,0.01); padding: 15px; border-radius: 8px; border-left: 1px solid var(--glass-border);">
+          <h5 style="margin: 0 0 10px 0; text-transform: uppercase; color: var(--text-secondary); font-size: 0.8rem;">Status Timeline</h5>
+          <div class="timeline-vertical" id="detail-timeline-history" style="padding-left: 20px;"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Panel: Saved Addresses -->
+  <main class="account-panel glass-panel" id="panel-addresses">
+    <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.4rem;">Saved Addresses</h3>
+    <div id="addresses-list-container" class="address-grid" style="gap: 15px;">
+      <!-- Addresses loaded dynamically -->
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    // Check if user is logged in first
+    try {
+      const me = await window.API.getJSON("/api/auth/me");
+      if (!me) {
+        window.location.href = "/account"; // Redirect/force login
+        return;
+      }
+      
+      // Load orders and addresses
+      await loadOrders();
+      await loadAddresses();
+    } catch (err) {
+      window.location.href = "/account";
+    }
+  });
+
+  window.switchPanel = (panelName) => {
+    const btns = document.querySelectorAll(".account-sidebar-btn");
+    btns.forEach(btn => {
+      btn.classList.remove("active");
+      if (btn.textContent.toLowerCase().includes(panelName)) {
+        btn.classList.add("active");
+      }
+    });
+
+    const panels = document.querySelectorAll(".account-panel");
+    panels.forEach(p => p.classList.remove("active"));
+    document.getElementById(`panel-${panelName}`).classList.add("active");
+  };
+
+  async function loadOrders() {
+    const container = document.getElementById("orders-list-container");
+    container.style.display = "flex";
+    document.getElementById("order-detail-overlay-view").style.display = "none";
+
+    try {
+      const orders = await window.API.getJSON("/api/orders");
+      if (orders.length === 0) {
+        container.innerHTML = `<p style="color: var(--text-secondary); padding: 20px; text-align: center;">You have not placed any orders yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = orders.map(order => `
+        <div class="order-history-card glass-panel" onclick="viewOrderDetail(${order.id})" style="background: white; padding: 15px; border-radius: var(--radius-card);">
+          <img src="${order.thumbnail}" alt="product thumbnail">
+          <div style="flex: 1;">
+            <h4 style="margin: 0 0 5px 0;">Order #${order.id}</h4>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">Placed: ${order.placed_at}</span>
+          </div>
+          <div style="text-align: right; display: flex; flex-direction: column; gap: 6px; align-items: flex-end;">
+            <span style="font-weight: bold; color: var(--text-primary);">₹${order.total}</span>
+            <span class="order-status-badge badge-${order.status}">${order.status}</span>
+          </div>
+        </div>
+      `).join("");
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  async function loadAddresses() {
+    const container = document.getElementById("addresses-list-container");
+    try {
+      const summary = await window.API.getJSON("/api/checkout/summary");
+      if (summary.addresses.length === 0) {
+        container.innerHTML = `<p style="color: var(--text-secondary);">No saved addresses found.</p>`;
+        return;
+      }
+
+      container.innerHTML = summary.addresses.map(addr => `
+        <div class="address-option-card" style="cursor: default;">
+          <div style="flex: 1;">
+            <h4 style="margin: 0 0 5px 0;">
+              ${addr.name} 
+              ${addr.is_default ? `<span style="background: var(--accent-secondary); color: white; padding: 2px 6px; font-size: 0.65rem; border-radius: 4px; font-weight: bold; margin-left: 5px;">DEFAULT</span>` : ""}
+            </h4>
+            <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+              ${addr.line1}, ${addr.city}, ${addr.state} - ${addr.pincode}<br>
+              Phone: ${addr.phone}
+            </p>
+          </div>
+        </div>
+      `).join("");
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  window.viewOrderDetail = async (orderId) => {
+    document.getElementById("orders-list-container").style.display = "none";
+    const detailsView = document.getElementById("order-detail-overlay-view");
+    detailsView.style.display = "flex";
+
+    try {
+      const order = await window.API.getJSON(`/api/orders/${orderId}`);
+      document.getElementById("detail-order-number").textContent = `Order Detail #${order.id}`;
+
+      // Render Items list
+      document.getElementById("detail-items-list").innerHTML = order.items.map(item => `
+        <div style="display: flex; gap: 10px; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.03); padding-bottom: 10px;">
+          <img src="${item.image}" alt="${item.title}" style="width: 45px; height: 45px; object-fit: contain; background: white; border-radius: 4px; border: 1px solid var(--glass-border);">
+          <div style="flex: 1;">
+            <h5 style="margin: 0; font-size: 0.85rem;">${item.title} (Color: ${item.color})</h5>
+            <span style="font-size: 0.75rem; color: var(--text-secondary);">Qty: ${item.qty} &bull; Price: ₹${item.price_at_purchase}</span>
+          </div>
+          ${item.tracking_id ? `<span style="font-size: 0.75rem; background: var(--glass-tint-blue); padding: 2px 6px; border-radius: 4px;">Tracking: ${item.tracking_id}</span>` : ""}
+        </div>
+      `).join("");
+
+      // Render Address
+      if (order.address) {
+        document.getElementById("detail-delivery-address").innerHTML = `
+          <h4 style="margin: 0 0 5px 0;">Delivery Address:</h4>
+          <strong>${order.address.name}</strong><br>
+          ${order.address.line1}, ${order.address.city}, ${order.address.state} - ${order.address.pincode}<br>
+          Phone: ${order.address.phone}
+        `;
+      } else {
+        document.getElementById("detail-delivery-address").innerHTML = "No shipping address associated with this order.";
+      }
+
+      // Render Status History Timeline
+      const statuses = ["placed", "confirmed", "packed", "shipped", "out_for_delivery", "delivered"];
+      const isCancelled = order.status === "cancelled" || order.status === "refunded";
+      
+      let timelineHtml = "";
+      if (isCancelled) {
+        timelineHtml = `
+          <div class="timeline-node active">
+            <h4 style="color: var(--error);">${order.status.toUpperCase()}</h4>
+            <p>Order Cancelled</p>
+          </div>
+        `;
+      } else {
+        // Find current step index
+        const currentIdx = statuses.indexOf(order.status);
+        timelineHtml = statuses.map((st, idx) => {
+          const isCompleted = idx < currentIdx;
+          const isActive = idx === currentIdx;
+          const classStr = isCompleted ? "completed" : (isActive ? "active" : "");
+          
+          // Try to find historical date
+          const hist = order.history.find(h => h.status === st);
+          const dateStr = hist ? hist.changed_at : "";
+          const noteStr = hist ? hist.note : "";
+
+          return `
+            <div class="timeline-node ${classStr}">
+              <h4 style="text-transform: capitalize;">${st.replace("_", " ")}</h4>
+              ${dateStr ? `<p style="font-size: 0.7rem; color: var(--text-secondary);">${dateStr}</p>` : ""}
+              ${noteStr ? `<p style="font-size: 0.75rem; margin-top: 2px;">${noteStr}</p>` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+      document.getElementById("detail-timeline-history").innerHTML = timelineHtml;
+
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  window.hideOrderDetail = () => {
+    document.getElementById("orders-list-container").style.display = "flex";
+    document.getElementById("order-detail-overlay-view").style.display = "none";
+  };
+
+  window.logoutCustomer = async () => {
+    try {
+      await window.API.postJSON("/api/auth/logout");
+      window.location.href = "/";
+    } catch (err) {
+      window.location.href = "/";
+    }
+  };
+</script>
+{% endblock %}

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Smart Cart | Premium Dropshipping Store{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- Sticky Header Placeholder -->
+  <header class="glass-panel">
+    <div class="logo">
+      <a href="/" style="text-decoration: none; color: var(--text-primary); font-family: var(--font-heading); font-weight: bold; font-size: 1.4rem;">
+        Smart <span style="color: var(--accent-primary);">Cart</span>
+      </a>
+    </div>
+
+    <!-- Search box slot -->
+    <div class="search-box">
+      <input type="text" id="search-input" placeholder="Search products...">
+    </div>
+
+    <!-- Navigation slot -->
+    <div class="nav-links">
+      <a href="/products">Shop</a>
+      <a href="/wishlist">Wishlist</a>
+      <a href="#" onclick="event.preventDefault(); toggleCartDrawer();" style="position: relative;">
+        Cart
+        <span id="cart-count" style="background: var(--accent-primary); color: white; border-radius: 50%; padding: 2px 6px; font-size: 0.7rem; font-weight: bold; margin-left: 3px;">0</span>
+      </a>
+      <a href="/account">Account</a>
+      <a href="/admin" id="admin-link" style="display: none;">Admin</a>
+    </div>
+  </header>
+
+  <!-- Main Content Shell -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer Placeholder -->
+  <footer class="glass-panel">
+    <div class="footer-col">
+      <h4>Smart Cart</h4>
+      <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4;">Premium dropshipping store for high-end consumer electronics.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <ul id="footer-categories">
+        <li><a href="/products?category=earbuds">Earbuds</a></li>
+        <li><a href="/products?category=neckbands">Neckbands</a></li>
+        <li><a href="/products?category=smartwatches">Smartwatches</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Customer Help</h4>
+      <ul>
+        <li><a href="#">Support Hub</a></li>
+        <li><a href="#">Shipping FAQ</a></li>
+        <li><a href="#">Return Policy</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Policies</h4>
+      <ul>
+        <li><a href="#">Terms of Use</a></li>
+        <li><a href="#">Privacy Agreement</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Secure Payments</h4>
+      <p style="font-size: 0.8rem; color: var(--text-secondary);">UPI / Card / Net Banking / COD</p>
+    </div>
+  </footer>
+
+  <!-- Shared Fetch API Helper -->
+  <script src="/static/js/api.js"></script>
+  
+  <script>
+    // Quick script to check if admin role is active to show admin link
+    async function checkAuthStatus() {
+      try {
+        const me = await window.API.getJSON('/api/auth/me');
+        if (me && me.role === 'admin') {
+          const adminLink = document.getElementById('admin-link');
+          if (adminLink) adminLink.style.display = 'block';
+        }
+      } catch (err) {
+        console.log("Not logged in");
+      }
+    }
+    document.addEventListener("DOMContentLoaded", checkAuthStatus);
+  </script>
+
+  <!-- Mobile Sticky Bottom Nav -->
+  <nav class="mobile-bottom-nav glass-panel">
+    <a href="/"><span>Home</span></a>
+    <a href="/products"><span>Shop</span></a>
+    <a href="#" onclick="event.preventDefault(); toggleCartDrawer();"><span>Cart</span></a>
+    <a href="/account"><span>Account</span></a>
+  </nav>
+
+  <!-- Cart Drawer Overlay Dimmer -->
+  <div id="cart-drawer-overlay" class="cart-overlay" onclick="toggleCartDrawer()"></div>
+
+  <!-- Cart Slide-out Drawer Panel -->
+  <aside id="cart-drawer" class="glass-panel cart-drawer" aria-hidden="true">
+    <div class="cart-drawer-header">
+      <h3>Shopping Cart</h3>
+      <button class="close-btn" onclick="toggleCartDrawer()">&times;</button>
+    </div>
+    
+    <div class="cart-drawer-items" id="cart-drawer-items-list">
+      <!-- Injected dynamically -->
+    </div>
+    
+    <div class="cart-drawer-footer">
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span id="cart-subtotal">₹0</span>
+      </div>
+      <div class="summary-row" style="color: var(--accent-secondary);">
+        <span>Discounts</span>
+        <span id="cart-discounts">-₹0</span>
+      </div>
+      <div class="summary-row">
+        <span>Delivery</span>
+        <span id="cart-delivery">₹0</span>
+      </div>
+      <div class="summary-row total-row" style="font-weight: bold; font-size: 1.1rem; border-top: 1px solid rgba(0,0,0,0.1); padding-top: 10px; margin-top: 5px;">
+        <span>Total</span>
+        <span id="cart-total">₹0</span>
+      </div>
+      <button class="btn-cta" style="width: 100%; margin-top: 15px;" onclick="navigateToCheckout()">Checkout</button>
+    </div>
+  </aside>
+
+  <!-- Load Global Cart JS -->
+  <script src="/static/js/cart.js"></script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
+

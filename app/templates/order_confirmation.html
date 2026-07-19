@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Cart | Order Confirmation{% endblock %}
+
+{% block content %}
+<div class="glass-panel" style="max-width: 600px; margin: 50px auto; padding: 40px; text-align: center; display: flex; flex-direction: column; gap: 20px;">
+  <div style="font-size: 4rem; color: var(--accent-secondary);">✓</div>
+  <h1 style="font-family: var(--font-heading); margin: 0; font-size: 2rem;">Order Confirmed!</h1>
+  <p style="color: var(--text-secondary); line-height: 1.5; margin: 0;">Thank you for shopping with Smart Cart. Your order has been successfully placed and is now in process.</p>
+  
+  <div id="confirmation-details-box" style="border-top: 1px solid rgba(0,0,0,0.05); border-bottom: 1px solid rgba(0,0,0,0.05); padding: 20px 0; text-align: left; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;">
+    <!-- Injected dynamically -->
+  </div>
+
+  <div style="display: flex; gap: 12px; justify-content: center; margin-top: 10px;">
+    <a href="/account" class="btn-cta" style="text-decoration: none;">Track Order Status</a>
+    <a href="/products" class="btn-cta" style="background: transparent; border: 1px solid var(--glass-border); color: var(--text-secondary); text-decoration: none;">Continue Shopping</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    const pathParts = window.location.pathname.split("/");
+    const orderId = pathParts[pathParts.length - 1];
+
+    if (orderId && !isNaN(orderId)) {
+      try {
+        const order = await window.API.getJSON(`/api/orders/${orderId}`);
+        renderConfirmation(order);
+      } catch (err) {
+        console.error("Failed to load order details:", err);
+      }
+    }
+  });
+
+  function renderConfirmation(order) {
+    const box = document.getElementById("confirmation-details-box");
+    box.innerHTML = `
+      <div style="display: flex; justify-content: space-between;">
+        <span style="color: var(--text-secondary);">Order Number:</span>
+        <span style="font-weight: bold; color: var(--text-primary);">#${order.id}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between;">
+        <span style="color: var(--text-secondary);">Placed On:</span>
+        <span>${order.placed_at}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between;">
+        <span style="color: var(--text-secondary);">Payment Method:</span>
+        <span style="text-transform: uppercase; font-weight: 500;">${order.payment_method}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between;">
+        <span style="color: var(--text-secondary);">Order Total:</span>
+        <span style="font-weight: bold; color: var(--accent-primary); font-size: 1.1rem;">₹${order.total}</span>
+      </div>
+      ${order.address ? `
+        <div style="margin-top: 10px; border-top: 1px dashed rgba(0,0,0,0.1); padding-top: 10px;">
+          <h4 style="margin: 0 0 5px 0;">Delivery Address:</h4>
+          <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+            <strong>${order.address.name}</strong><br>
+            ${order.address.line1}, ${order.address.city}, ${order.address.state} - ${order.address.pincode}<br>
+            Phone: ${order.address.phone}
+          </p>
+        </div>
+      ` : ""}
+    `;
+  }
+</script>
+{% endblock %}
