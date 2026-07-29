@@ -38,9 +38,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (filterClose && filterSidebar) {
     filterClose.addEventListener("click", () => filterSidebar.classList.remove("open"));
   }
-
-  // 5. Wire header search bar autocomplete
-  initHeaderSearchAutocomplete();
 });
 
 // ==========================================
@@ -408,103 +405,6 @@ function initInfiniteScroll() {
   }, { threshold: 0.1 });
 
   observer.observe(sentinel);
-}
-
-// ==========================================
-// SEARCH BAR DEBOUNCED AUTOCOMPLETE
-// ==========================================
-function initHeaderSearchAutocomplete() {
-  const searchInput = document.getElementById("search-input");
-  const suggestionsBox = document.getElementById("search-suggestions-dropdown");
-  if (!searchInput || !suggestionsBox) return;
-
-  let debounceTimer;
-
-  searchInput.addEventListener("input", () => {
-    clearTimeout(debounceTimer);
-    const q = searchInput.value.trim();
-    
-    if (q.length < 2) {
-      suggestionsBox.style.display = "none";
-      return;
-    }
-
-    debounceTimer = setTimeout(async () => {
-      try {
-        const data = await window.API.getJSON(`/api/search/suggest?q=${encodeURIComponent(q)}`);
-        renderAutocomplete(data);
-      } catch (err) {
-        console.error("Suggestions error:", err);
-      }
-    }, 300);
-  });
-
-  // Handle enter key press on search bar
-  searchInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      const val = searchInput.value.trim();
-      if (val) {
-        suggestionsBox.style.display = "none";
-        window.location.href = `/products?q=${encodeURIComponent(val)}`;
-      }
-    }
-  });
-
-  // Hide suggestions when clicking outside
-  document.addEventListener("click", (e) => {
-    if (!searchInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
-      suggestionsBox.style.display = "none";
-    }
-  });
-}
-
-function renderAutocomplete(data) {
-  const suggestionsBox = document.getElementById("search-suggestions-dropdown");
-  const searchInput = document.getElementById("search-input");
-
-  if (data.products.length === 0 && data.categories.length === 0) {
-    suggestionsBox.style.display = "none";
-    return;
-  }
-
-  // Calculate position below the search bar input dynamically
-  const rect = searchInput.getBoundingClientRect();
-  suggestionsBox.style.left = `${rect.left + window.scrollX}px`;
-  suggestionsBox.style.top = `${rect.bottom + window.scrollY + 5}px`;
-  suggestionsBox.style.width = `${rect.width}px`;
-
-  let html = "";
-
-  if (data.categories.length > 0) {
-    html += `
-      <div class="suggest-section">
-        <h5>Categories</h5>
-        ${data.categories.map(c => `
-          <a href="/products?category=${c.slug}" class="suggest-item">
-            <span>📁 ${c.name}</span>
-          </a>
-        `).join("")}
-      </div>
-    `;
-  }
-
-  if (data.products.length > 0) {
-    html += `
-      <div class="suggest-section">
-        <h5>Products</h5>
-        ${data.products.map(p => `
-          <a href="/products/${p.slug}" class="suggest-item">
-            <img src="${p.thumbnail}" alt="${p.title}">
-            <span>${p.title}</span>
-          </a>
-        `).join("")}
-      </div>
-    `;
-  }
-
-  suggestionsBox.innerHTML = html;
-  suggestionsBox.style.display = "flex";
 }
 
 // ==========================================

@@ -111,6 +111,9 @@
     </div>
   </header>
 
+  <!-- Global Autocomplete suggestions dropdown -->
+  <div id="search-suggestions-dropdown" class="search-suggest-dropdown glass-panel" style="display: none;"></div>
+
   <!-- Main Content Shell -->
   <main class="main-content">
     {% block content %}{% endblock %}
@@ -124,13 +127,7 @@
     </div>
     <div class="footer-col">
       <h4>Categories</h4>
-      <ul id="footer-categories">
-        <li><a href="/products?category=earbuds">Earbuds</a></li>
-        <li><a href="/products?category=neckbands">Neckbands</a></li>
-        <li><a href="/products?category=smartwatches">Smartwatches</a></li>
-        <li><a href="/products?category=accessories">Accessories</a></li>
-      </ul>
-
+      <ul id="footer-categories"></ul>
     </div>
     <div class="footer-col">
       <h4>Customer Help</h4>
@@ -156,22 +153,9 @@
 
   <!-- Shared Fetch API Helper -->
   <script src="/static/js/api.js"></script>
-  
-  <script>
-    // Quick script to check if admin role is active to show admin link
-    async function checkAuthStatus() {
-      try {
-        const me = await window.API.getJSON('/api/auth/me');
-        if (me && me.role === 'admin') {
-          const adminLink = document.getElementById('admin-link');
-          if (adminLink) adminLink.style.display = 'block';
-        }
-      } catch (err) {
-        console.log("Not logged in");
-      }
-    }
-    document.addEventListener("DOMContentLoaded", checkAuthStatus);
-  </script>
+  <!-- Shared Navigation & Search controller -->
+  <script src="/static/js/nav.js"></script>
+
 
   <!-- Mobile Sticky Bottom Nav -->
   <nav class="mobile-bottom-nav glass-panel">

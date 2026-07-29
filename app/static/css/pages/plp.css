@@ -196,63 +196,6 @@
   margin-bottom: 15px;
 }
 
-/* Autocomplete Search suggestions dropdown */
-.search-suggest-dropdown {
-  position: absolute;
-  top: 60px;
-  right: 20px;
-  width: 320px;
-  background: white;
-  z-index: 1000;
-  max-height: 400px;
-  overflow-y: auto;
-  border-radius: var(--radius-card);
-  padding: 15px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.suggest-section h5 {
-  margin: 0 0 8px 0;
-  font-family: var(--font-heading);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  letter-spacing: 0.05em;
-}
-
-.suggest-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--text-primary);
-  padding: 8px;
-  border-radius: 8px;
-  transition: background 150ms ease;
-  cursor: pointer;
-}
-
-.suggest-item:hover {
-  background: rgba(0,0,0,0.04);
-}
-
-.suggest-item img {
-  width: 32px;
-  height: 32px;
-  border-radius: 4px;
-  object-fit: contain;
-}
-
-.suggest-item span {
-  font-size: 0.85rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Responsive collapse filter drawer */
 @media (max-width: 768px) {
   .plp-layout {
