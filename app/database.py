@@ -23,8 +23,31 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 
+_db_initialized = False
+
 def get_db():
+    global _db_initialized
     db = SessionLocal()
+    if not _db_initialized:
+        try:
+            from . import models
+            from .seed import seed_db
+            import datetime
+            Base.metadata.create_all(bind=engine)
+            product_count = db.query(models.Product).count()
+            if product_count == 0:
+                print("[LAZY STARTUP] Database is empty. Running auto-seeding...")
+                seed_db()
+            else:
+                now = datetime.datetime.utcnow()
+                deals = db.query(models.Product).filter(models.Product.is_deal == True).all()
+                for idx, d in enumerate(deals):
+                    if not d.deal_end_time or d.deal_end_time <= now:
+                        d.deal_end_time = now + datetime.timedelta(hours=(4 + (idx % 3) * 2))
+                db.commit()
+            _db_initialized = True
+        except Exception as e:
+            print(f"[LAZY STARTUP] Error: {e}")
     try:
         yield db
     finally:

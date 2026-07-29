@@ -17,6 +17,7 @@ def startup_populate_db():
     from .database import SessionLocal
     from . import models
     from .seed import seed_db
+    import datetime
     
     db = SessionLocal()
     try:
@@ -24,6 +25,13 @@ def startup_populate_db():
         if product_count == 0:
             print("[STARTUP] Database is empty. Running auto-seeding...")
             seed_db()
+        else:
+            now = datetime.datetime.utcnow()
+            deals = db.query(models.Product).filter(models.Product.is_deal == True).all()
+            for idx, d in enumerate(deals):
+                if not d.deal_end_time or d.deal_end_time <= now:
+                    d.deal_end_time = now + datetime.timedelta(hours=(4 + (idx % 3) * 2))
+            db.commit()
     except Exception as e:
         print(f"[STARTUP] Error checking or seeding DB: {e}")
     finally:

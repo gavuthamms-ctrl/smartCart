@@ -90,7 +90,15 @@ async function loadHeroSlides() {
   const container = document.getElementById("hero-slides-container");
   try {
     const slides = await window.API.getJSON("/api/homepage/hero");
-    if (!slides || slides.length === 0) return;
+    if (!slides || slides.length === 0) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 100px 20px; color: var(--text-secondary); width: 100%;">
+          <h3>No flagship deals available right now</h3>
+          <p style="font-size: 0.9rem;">Check back soon for our latest drops!</p>
+        </div>
+      `;
+      return;
+    }
     
     container.innerHTML = slides.map((s, idx) => `
       <div class="hero-slide" style="background-image: url('${s.image_url}');">
@@ -104,6 +112,12 @@ async function loadHeroSlides() {
     `).join("");
   } catch (err) {
     console.error("Failed to load hero slides:", err);
+    container.innerHTML = `
+      <div style="text-align: center; padding: 100px 20px; color: var(--text-secondary); width: 100%;">
+        <h3>Failed to load flagship deals</h3>
+        <p style="font-size: 0.9rem;">Please refresh or try again later.</p>
+      </div>
+    `;
   }
 }
 
@@ -140,7 +154,14 @@ async function loadDeals() {
   try {
     const deals = await window.API.getJSON("/api/homepage/deal-of-the-day");
     if (!deals || deals.length === 0) {
-      document.getElementById("deal-of-the-day").style.display = "none";
+      container.innerHTML = `
+        <div style="text-align: center; padding: 40px; color: var(--text-secondary); width: 100%;">
+          <span style="font-size: 2rem;">⚡</span>
+          <p style="margin-top: 10px; font-weight: 500;">No active deals right now. Check back soon!</p>
+        </div>
+      `;
+      const countdownBadge = document.getElementById("deal-of-the-day").querySelector(".deal-countdown-badge");
+      if (countdownBadge) countdownBadge.style.display = "none";
       return;
     }
 
@@ -153,6 +174,11 @@ async function loadDeals() {
     }
   } catch (err) {
     console.error("Failed to load deals:", err);
+    container.innerHTML = `
+      <div style="text-align: center; padding: 40px; color: var(--text-secondary); width: 100%;">
+        <p>Failed to load deals.</p>
+      </div>
+    `;
   }
 }
 
@@ -180,9 +206,23 @@ async function loadTrending() {
   const container = document.getElementById("trending-cards");
   try {
     const trending = await window.API.getJSON("/api/homepage/trending");
+    if (!trending || trending.length === 0) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 40px; color: var(--text-secondary); width: 100%;">
+          <span style="font-size: 2rem;">🔥</span>
+          <p style="margin-top: 10px; font-weight: 500;">No trending products right now.</p>
+        </div>
+      `;
+      return;
+    }
     container.innerHTML = trending.map((t, idx) => renderProductCard(t, idx)).join("");
   } catch (err) {
     console.error("Failed to load trending:", err);
+    container.innerHTML = `
+      <div style="text-align: center; padding: 40px; color: var(--text-secondary); width: 100%;">
+        <p>Failed to load trending products.</p>
+      </div>
+    `;
   }
 }
 
@@ -214,9 +254,23 @@ async function loadTopPicks() {
   const container = document.getElementById("picks-grid-container");
   try {
     const picks = await window.API.getJSON("/api/homepage/top-picks");
+    if (!picks || picks.length === 0) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 40px; color: var(--text-secondary); width: 100%;">
+          <span style="font-size: 2rem;">🎯</span>
+          <p style="margin-top: 10px; font-weight: 500;">No top picks available right now.</p>
+        </div>
+      `;
+      return;
+    }
     container.innerHTML = picks.map((p, idx) => renderProductCard(p, idx)).join("");
   } catch (err) {
     console.error("Failed to load top picks:", err);
+    container.innerHTML = `
+      <div style="text-align: center; padding: 40px; color: var(--text-secondary); width: 100%;">
+        <p>Failed to load top picks.</p>
+      </div>
+    `;
   }
 }
 
@@ -224,6 +278,15 @@ async function loadTrustReviews() {
   const container = document.getElementById("reviews-cards");
   try {
     const reviews = await window.API.getJSON("/api/homepage/trust-reviews");
+    if (!reviews || reviews.length === 0) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 40px; color: var(--text-secondary); width: 100%;">
+          <span style="font-size: 2rem;">💬</span>
+          <p style="margin-top: 10px; font-weight: 500;">No customer reviews yet.</p>
+        </div>
+      `;
+      return;
+    }
     container.innerHTML = reviews.map(r => {
       const stars = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
       return `
@@ -247,6 +310,11 @@ async function loadTrustReviews() {
     }).join("");
   } catch (err) {
     console.error("Failed to load reviews:", err);
+    container.innerHTML = `
+      <div style="text-align: center; padding: 40px; color: var(--text-secondary); width: 100%;">
+        <p>Failed to load customer reviews.</p>
+      </div>
+    `;
   }
 }
 
