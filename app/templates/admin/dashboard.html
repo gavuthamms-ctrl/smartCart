@@ -27,19 +27,19 @@
       
       <!-- Stats cards row -->
       <div class="analytics-grid">
-        <div class="stat-card glass-panel" style="background: white;">
+        <div class="stat-card glass-panel" style="background: var(--glass-surface-alt);">
           <h4>Today's Revenue</h4>
           <span class="value" id="stat-revenue">₹0</span>
         </div>
-        <div class="stat-card glass-panel" style="background: white;">
+        <div class="stat-card glass-panel" style="background: var(--glass-surface-alt);">
           <h4>Today's Orders</h4>
           <span class="value" id="stat-orders">0</span>
         </div>
-        <div class="stat-card glass-panel" style="background: white;">
+        <div class="stat-card glass-panel" style="background: var(--glass-surface-alt);">
           <h4>Cart Abandonment</h4>
           <span class="value" id="stat-abandonment">0%</span>
         </div>
-        <div class="stat-card glass-panel" style="background: white;">
+        <div class="stat-card glass-panel" style="background: var(--glass-surface-alt);">
           <h4>Unassigned Products</h4>
           <span class="value" id="stat-unassigned">0</span>
         </div>
@@ -48,7 +48,7 @@
       <!-- Detailed Analytics -->
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 10px;">
         <!-- Best sellers -->
-        <div class="glass-panel" style="padding: 20px; background: white;">
+        <div class="glass-panel" style="padding: 20px; background: var(--glass-surface-alt);">
           <h4 style="margin: 0 0 15px 0; text-transform: uppercase; font-size: 0.8rem; color: var(--text-secondary);">Top Best Sellers (7d)</h4>
           <div id="best-sellers-list" style="display: flex; flex-direction: column; gap: 10px;">
             <!-- Loaded dynamically -->
@@ -56,7 +56,7 @@
         </div>
 
         <!-- Low stock variants -->
-        <div class="glass-panel" style="padding: 20px; background: white;">
+        <div class="glass-panel" style="padding: 20px; background: var(--glass-surface-alt);">
           <h4 style="margin: 0 0 15px 0; text-transform: uppercase; font-size: 0.8rem; color: var(--text-secondary);">Low Stock Alert (< 5 units)</h4>
           <div id="low-stock-list" style="display: flex; flex-direction: column; gap: 10px;">
              <!-- Loaded dynamically -->
@@ -65,9 +65,9 @@
       </div>
 
       <!-- Revenue History Bar chart container -->
-      <div class="glass-panel" style="padding: 20px; background: white; margin-top: 10px;">
+      <div class="glass-panel" style="padding: 20px; background: var(--glass-surface-alt); margin-top: 10px;">
         <h4 style="margin: 0 0 15px 0; text-transform: uppercase; font-size: 0.8rem; color: var(--text-secondary);">14-Day Sales Revenue Trend</h4>
-        <div style="height: 180px; display: flex; align-items: flex-end; justify-content: space-between; padding-top: 20px; border-bottom: 1px solid rgba(0,0,0,0.1);" id="chart-bars-container">
+        <div style="height: 180px; display: flex; align-items: flex-end; justify-content: space-between; padding-top: 20px; border-bottom: 1px solid var(--glass-border);" id="chart-bars-container">
           <!-- Injected dynamically -->
         </div>
       </div>

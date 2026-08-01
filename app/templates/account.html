@@ -31,7 +31,7 @@
     transition: background 150ms, color 150ms;
   }
   .account-sidebar-btn:hover, .account-sidebar-btn.active {
-    background: rgba(0,0,0,0.04);
+    background: rgba(255, 255, 255, 0.05);
     color: var(--text-primary);
   }
   .account-panel {
@@ -46,7 +46,7 @@
   .order-history-card {
     display: flex;
     gap: 15px;
-    border-bottom: 1px solid rgba(0,0,0,0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     padding-bottom: 15px;
     align-items: center;
     cursor: pointer;
@@ -57,7 +57,7 @@
     object-fit: contain;
     border-radius: 8px;
     border: 1px solid var(--glass-border);
-    background: white;
+    background: rgba(255, 255, 255, 0.02);
   }
   .order-status-badge {
     padding: 4px 10px;
@@ -66,11 +66,11 @@
     font-weight: bold;
     text-transform: uppercase;
   }
-  .badge-placed { background: rgba(0,0,0,0.05); color: var(--text-primary); }
-  .badge-confirmed { background: rgba(31,174,122,0.1); color: var(--accent-secondary); }
-  .badge-shipped { background: rgba(232,148,12,0.1); color: var(--accent-primary); }
-  .badge-delivered { background: #dcfce7; color: #15803d; }
-  .badge-cancelled { background: #fee2e2; color: var(--error); }
+  .badge-placed { background: rgba(255, 255, 255, 0.05); color: var(--text-primary); }
+  .badge-confirmed { background: rgba(59, 95, 224, 0.1); color: var(--accent-primary-light); }
+  .badge-shipped { background: rgba(255, 182, 146, 0.1); color: var(--accent-secondary); }
+  .badge-delivered { background: rgba(31, 174, 122, 0.1); color: var(--accent-secondary); }
+  .badge-cancelled { background: rgba(255, 180, 171, 0.1); color: var(--error); }
 </style>
 {% endblock %}
 

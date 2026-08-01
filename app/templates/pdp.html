@@ -69,7 +69,7 @@
     <div class="pincode-check" style="margin-bottom: 25px; display: flex; flex-direction: column; gap: 8px;">
       <h4 style="margin: 0; font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary);">Delivery Estimate</h4>
       <div style="display: flex; gap: 8px;">
-        <input type="text" id="pdp-pincode-input" placeholder="Enter Pincode" maxlength="6" style="background: white; border: 1px solid var(--glass-border); padding: 8px 12px; border-radius: 8px; font-family: var(--font-body); font-size: 0.9rem; width: 100%;">
+        <input type="text" id="pdp-pincode-input" placeholder="Enter Pincode" maxlength="6" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); color: var(--text-primary); padding: 8px 12px; border-radius: 8px; font-family: var(--font-body); font-size: 0.9rem; width: 100%;">
         <button class="btn-cta" onclick="checkDeliveryEstimate()" style="min-height: 38px; padding: 6px 16px;">Check</button>
       </div>
       <div id="pdp-delivery-estimate-result" style="font-size: 0.85rem; font-weight: 500; margin-top: 4px;"></div>
@@ -84,11 +84,11 @@
       <!-- Action buttons wrapper -->
       <div id="pdp-action-buttons" style="display: flex; gap: 10px; width: 100%;">
         <button class="btn-cta" style="flex: 1;" onclick="handleAddToCartClick()">Add to Cart</button>
-        <button class="btn-cta btn-buy-now" style="flex: 1; background: var(--text-primary); color: white;" onclick="handleBuyNowClick()">Buy Now</button>
+        <button class="btn-cta btn-buy-now" style="flex: 1; background: var(--text-primary); color: var(--bg-base-start);" onclick="handleBuyNowClick()">Buy Now</button>
       </div>
 
       <!-- Wishlist toggle -->
-      <button class="wishlist-toggle" onclick="handlePdpWishlistClick()" id="pdp-wishlist-btn" style="background: white; border: 1px solid var(--glass-border); padding: 10px; border-radius: 8px; font-family: var(--font-body); font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: background 150ms ease;">
+      <button class="wishlist-toggle" onclick="handlePdpWishlistClick()" id="pdp-wishlist-btn" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); color: var(--text-primary); padding: 10px; border-radius: 8px; font-family: var(--font-body); font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: background 150ms ease;">
         <span id="pdp-wishlist-heart">♡</span> Add to Wishlist
       </button>
 
@@ -96,7 +96,7 @@
       <div id="pdp-notify-me-box" style="display: none; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 15px;">
         <h4 style="margin: 0 0 6px 0; font-size: 0.85rem; color: var(--accent-primary);">Get Notified When Back In Stock</h4>
         <div style="display: flex; gap: 8px;">
-          <input type="email" id="pdp-notify-email" placeholder="Enter your email" style="background: white; border: 1px solid var(--glass-border); padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; width: 100%;">
+          <input type="email" id="pdp-notify-email" placeholder="Enter your email" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); color: var(--text-primary); padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; width: 100%;">
           <button class="btn-cta" onclick="submitNotifyMe()" style="min-height: 38px; padding: 6px 12px; font-size: 0.85rem;">Notify</button>
         </div>
         <div id="pdp-notify-status" style="font-size: 0.8rem; margin-top: 5px; font-weight: 500;"></div>

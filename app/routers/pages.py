@@ -28,11 +28,26 @@ def cart(request: Request, session_id: str = Depends(get_or_create_session_id)):
     return templates.TemplateResponse(request, "cart.html")
 
 @router.get("/checkout", response_class=HTMLResponse)
-def checkout(request: Request, session_id: str = Depends(get_or_create_session_id)):
+def checkout(
+    request: Request,
+    user: models.User = Depends(get_current_user),
+    session_id: str = Depends(get_or_create_session_id)
+):
+    if not user:
+        from fastapi.responses import RedirectResponse
+        return RedirectResponse(url="/?login=true", status_code=status.HTTP_303_SEE_OTHER)
     return templates.TemplateResponse(request, "checkout.html")
 
 @router.get("/order-confirmation/{order_id}", response_class=HTMLResponse)
-def order_confirmation(order_id: str, request: Request, session_id: str = Depends(get_or_create_session_id)):
+def order_confirmation(
+    order_id: str,
+    request: Request,
+    user: models.User = Depends(get_current_user),
+    session_id: str = Depends(get_or_create_session_id)
+):
+    if not user:
+        from fastapi.responses import RedirectResponse
+        return RedirectResponse(url="/?login=true", status_code=status.HTTP_303_SEE_OTHER)
     return templates.TemplateResponse(request, "order_confirmation.html")
 
 
@@ -63,9 +78,12 @@ def wishlist(request: Request, session_id: str = Depends(get_or_create_session_i
 def admin_dashboard(
     request: Request,
     db: Session = Depends(get_db),
-    admin: models.User = Depends(require_roles(["admin"])),
+    user: models.User = Depends(get_current_user),
     session_id: str = Depends(get_or_create_session_id)
 ):
+    if not user or user.role != "admin":
+        from fastapi.responses import RedirectResponse
+        return RedirectResponse(url="/?login=true", status_code=status.HTTP_303_SEE_OTHER)
     return templates.TemplateResponse(request, "admin/dashboard.html")
 
 @router.get("/support", response_class=HTMLResponse)

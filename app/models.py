@@ -39,6 +39,25 @@ class Session(Base):
 
     user = relationship("User", back_populates="sessions")
 
+class Seller(Base):
+    __tablename__ = "sellers"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    type = Column(String, default="smart_cart_direct") # enum: smart_cart_direct, third_party
+    status = Column(String, default="active") # enum: active, suspended
+
+class RefreshToken(Base):
+    __tablename__ = "refresh_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    token_hash = Column(String, unique=True, index=True, nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    revoked = Column(Boolean, default=False)
+
+    user = relationship("User")
+
 class Address(Base):
     __tablename__ = "addresses"
 
@@ -61,6 +80,7 @@ class Product(Base):
     title = Column(String, nullable=False)
     brand = Column(String, nullable=False)
     category_id = Column(Integer, ForeignKey("categories.id", ondelete="SET NULL"), nullable=True)
+    seller_id = Column(Integer, ForeignKey("sellers.id", ondelete="SET NULL"), nullable=True)
     description = Column(Text, nullable=True)
     specs_json = Column(Text, nullable=True) # JSON specifications dictionary
     mrp = Column(Integer, nullable=False)
@@ -76,6 +96,7 @@ class Product(Base):
 
 
     category = relationship("Category")
+    seller = relationship("Seller")
     variants = relationship("ProductVariant", back_populates="product", cascade="all, delete-orphan")
     reviews = relationship("Review", back_populates="product", cascade="all, delete-orphan")
 

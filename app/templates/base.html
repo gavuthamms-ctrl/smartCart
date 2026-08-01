@@ -8,12 +8,13 @@
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Work+Sans:wght@300..600&family=Hanken+Grotesk:wght@300..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
   {% block extra_css %}{% endblock %}
 </head>
 <body>
   <!-- Fixed Background Animation from Stitch -->
-  <div style="position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.4; pointer-events: none;">
+  <div style="position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 1.0; pointer-events: none;">
     <canvas id="shader-canvas-ANIMATION_3" style="display: block; width: 100%; height: 100%;"></canvas>
     <script>
       (function() {
@@ -45,12 +46,12 @@
             float t = u_time * 0.15;
             float n1 = sin(uv.x * 3.0 + t) * cos(uv.y * 2.0 - t * 0.8);
             float n2 = sin(uv.y * 4.0 - t * 1.2) * cos(uv.x * 2.5 + t * 0.5);
-            vec3 color1 = vec3(0.894, 0.882, 0.980); // #E4E1FA
-            vec3 color2 = vec3(0.863, 0.922, 1.0);   // #DCEBFF
-            vec3 base = vec3(0.969, 0.973, 0.980);  // #F7F8FA
+            vec3 color1 = vec3(0.86, 0.91, 0.83); // Sage Green base
+            vec3 color2 = vec3(0.92, 0.95, 0.90); // Light sage glow
+            vec3 color3 = vec3(0.80, 0.87, 0.77); // Muted leaf shadow
             float mixFactor = smoothstep(-1.0, 1.0, n1 + n2);
             vec3 finalColor = mix(color1, color2, mixFactor);
-            finalColor = mix(base, finalColor, 0.4);
+            finalColor = mix(finalColor, color3, 0.3);
             gl_FragColor = vec4(finalColor, 1.0);
         }`;
         function cs(type, src) {
@@ -85,84 +86,103 @@
     </script>
   </div>
 
-  <!-- Sticky Header Placeholder -->
-  <header class="glass-panel">
-    <div class="logo">
-      <a href="/" style="text-decoration: none; color: var(--text-primary); font-family: var(--font-heading); font-weight: bold; font-size: 1.4rem;">
-        Smart <span style="color: var(--accent-primary);">Cart</span>
-      </a>
-    </div>
+  <!-- App Layout Wrapper -->
+  <div class="app-layout">
+    <!-- Sidebar Navigation for Desktop -->
+    <aside class="sidebar-nav glass-panel">
+      <div class="sidebar-brand">
+        <a href="/" class="brand-logo">Smart Cart</a>
+        <p class="brand-sub">Premium Future</p>
+      </div>
+      <nav class="sidebar-links">
+        <a href="/" class="nav-item"><span class="material-symbols-outlined">explore</span><span>Discover</span></a>
+        <a href="/products" class="nav-item"><span class="material-symbols-outlined">storefront</span><span>Shop</span></a>
+        <a href="/wishlist" class="nav-item"><span class="material-symbols-outlined">favorite</span><span>Wishlist</span></a>
+        <a href="#" onclick="event.preventDefault(); toggleCartDrawer();" class="nav-item"><span class="material-symbols-outlined">shopping_cart</span><span>Cart <span id="cart-count-badge" class="badge">0</span></span></a>
+        <a href="/account" class="nav-item"><span class="material-symbols-outlined">account_circle</span><span>Account</span></a>
+        <a href="/admin" id="admin-link-sidebar" class="nav-item" style="display: none;"><span class="material-symbols-outlined">admin_panel_settings</span><span>Admin</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="/support" class="nav-item-sub"><span class="material-symbols-outlined">support_agent</span><span>Support</span></a>
+      </div>
+    </aside>
 
-    <!-- Search box slot -->
-    <div class="search-box">
-      <input type="text" id="search-input" placeholder="Search products...">
-    </div>
+    <!-- Main Content Canvas -->
+    <div class="main-canvas">
+      <!-- Header -->
+      <header class="glass-panel text-header">
+        <div class="header-left">
+          <a href="/" class="brand-logo-mobile">Smart Cart</a>
+          <div class="search-box">
+            <span class="material-symbols-outlined search-icon">search</span>
+            <input type="text" id="search-input" placeholder="Search curated goods...">
+          </div>
+        </div>
+        <div class="header-right">
+          <button class="icon-btn" onclick="event.preventDefault(); toggleCartDrawer();">
+            <span class="material-symbols-outlined">shopping_cart</span>
+            <span id="cart-count" class="badge">0</span>
+          </button>
+          <a href="/account" class="avatar-link">
+            <div class="avatar-circle">
+              <span class="material-symbols-outlined">account_circle</span>
+            </div>
+          </a>
+        </div>
+      </header>
 
-    <!-- Navigation slot -->
-    <div class="nav-links">
-      <a href="/products">Shop</a>
-      <a href="/wishlist">Wishlist</a>
-      <a href="#" onclick="event.preventDefault(); toggleCartDrawer();" style="position: relative;">
-        Cart
-        <span id="cart-count" style="background: var(--accent-primary); color: white; border-radius: 50%; padding: 2px 6px; font-size: 0.7rem; font-weight: bold; margin-left: 3px;">0</span>
-      </a>
-      <a href="/account">Account</a>
-      <a href="/admin" id="admin-link" style="display: none;">Admin</a>
-    </div>
-  </header>
+      <!-- Global Autocomplete suggestions dropdown -->
+      <div id="search-suggestions-dropdown" class="search-suggest-dropdown glass-panel" style="display: none;"></div>
 
-  <!-- Global Autocomplete suggestions dropdown -->
-  <div id="search-suggestions-dropdown" class="search-suggest-dropdown glass-panel" style="display: none;"></div>
+      <!-- Main Content Shell -->
+      <main class="main-content">
+        {% block content %}{% endblock %}
+      </main>
 
-  <!-- Main Content Shell -->
-  <main class="main-content">
-    {% block content %}{% endblock %}
-  </main>
-
-  <!-- Footer Placeholder -->
-  <footer class="glass-panel">
-    <div class="footer-col">
-      <h4>Smart Cart</h4>
-      <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4;">Premium dropshipping store for high-end consumer electronics.</p>
+      <!-- Footer Placeholder -->
+      <footer class="glass-panel">
+        <div class="footer-col">
+          <h4>Smart Cart</h4>
+          <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4;">Premium dropshipping store for high-end consumer electronics.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Categories</h4>
+          <ul id="footer-categories"></ul>
+        </div>
+        <div class="footer-col">
+          <h4>Customer Help</h4>
+          <ul>
+            <li><a href="/support">Support Hub</a></li>
+            <li><a href="/shipping-faq">Shipping FAQ</a></li>
+            <li><a href="/returns">Return Policy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Policies</h4>
+          <ul>
+            <li><a href="/terms">Terms of Use</a></li>
+            <li><a href="/privacy">Privacy Agreement</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Secure</h4>
+          <p style="font-size: 0.8rem; color: var(--text-secondary);">256-bit SSL Protected</p>
+        </div>
+      </footer>
     </div>
-    <div class="footer-col">
-      <h4>Categories</h4>
-      <ul id="footer-categories"></ul>
-    </div>
-    <div class="footer-col">
-      <h4>Customer Help</h4>
-      <ul>
-        <li><a href="/support">Support Hub</a></li>
-        <li><a href="/shipping-faq">Shipping FAQ</a></li>
-        <li><a href="/returns">Return Policy</a></li>
-      </ul>
-    </div>
-    <div class="footer-col">
-      <h4>Policies</h4>
-      <ul>
-        <li><a href="/terms">Terms of Use</a></li>
-        <li><a href="/privacy">Privacy Agreement</a></li>
-      </ul>
-    </div>
-
-    <div class="footer-col">
-      <h4>Secure Payments</h4>
-      <p style="font-size: 0.8rem; color: var(--text-secondary);">UPI / Card / Net Banking / COD</p>
-    </div>
-  </footer>
+  </div>
 
   <!-- Shared Fetch API Helper -->
   <script src="/static/js/api.js"></script>
   <!-- Shared Navigation & Search controller -->
   <script src="/static/js/nav.js"></script>
 
-
   <!-- Mobile Sticky Bottom Nav -->
   <nav class="mobile-bottom-nav glass-panel">
-    <a href="/"><span>Home</span></a>
-    <a href="/products"><span>Shop</span></a>
-    <a href="#" onclick="event.preventDefault(); toggleCartDrawer();"><span>Cart</span></a>
-    <a href="/account"><span>Account</span></a>
+    <a href="/"><span class="material-symbols-outlined">explore</span></a>
+    <a href="/products"><span class="material-symbols-outlined">storefront</span></a>
+    <a href="#" onclick="event.preventDefault(); toggleCartDrawer();"><span class="material-symbols-outlined">shopping_cart</span></a>
+    <a href="/account"><span class="material-symbols-outlined">account_circle</span></a>
   </nav>
 
   <!-- Cart Drawer Overlay Dimmer -->

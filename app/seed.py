@@ -351,6 +351,7 @@ def seed_db():
                 title=p_info["title"],
                 brand=p_info["brand"],
                 category_id=cat_obj.id if cat_obj else None,
+                seller_id=1,
                 description=p_info["description"],
                 specs_json=json.dumps({"Warranty": "1 Year", "Brand": p_info["brand"]}),
                 mrp=p_info["mrp"],

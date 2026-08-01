@@ -24,7 +24,7 @@
   height: 450px;
   border-radius: var(--radius-card);
   overflow: hidden;
-  background: white;
+  background: var(--glass-surface-alt);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -53,7 +53,7 @@
   border-radius: 8px;
   cursor: pointer;
   overflow: hidden;
-  background: white;
+  background: var(--glass-surface-alt);
   display: flex;
   align-items: center;
   justify-content: center;

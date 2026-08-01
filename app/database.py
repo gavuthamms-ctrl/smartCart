@@ -34,6 +34,18 @@ def get_db():
             from .seed import seed_db
             import datetime
             Base.metadata.create_all(bind=engine)
+            # Ensure default seller exists
+            seller_count = db.query(models.Seller).count()
+            if seller_count == 0:
+                default_seller = models.Seller(
+                    id=1,
+                    name="Smart Cart",
+                    type="smart_cart_direct",
+                    status="active"
+                )
+                db.add(default_seller)
+                db.commit()
+            
             product_count = db.query(models.Product).count()
             if product_count == 0:
                 print("[LAZY STARTUP] Database is empty. Running auto-seeding...")

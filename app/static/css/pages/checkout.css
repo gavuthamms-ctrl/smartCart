@@ -99,7 +99,7 @@
   gap: 12px;
   align-items: flex-start;
   transition: border-color 150ms ease;
-  background: white;
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .address-option-card:hover, .address-option-card.selected {
@@ -126,7 +126,7 @@
 }
 
 .form-field input, .form-field select {
-  background: white;
+  background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--glass-border);
   padding: 10px 12px;
   border-radius: 8px;
@@ -134,6 +134,7 @@
   font-size: 0.9rem;
   outline: none;
   width: 100%;
+  color: var(--text-primary);
 }
 
 .form-field input:focus {

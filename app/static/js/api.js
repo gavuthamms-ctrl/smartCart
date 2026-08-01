@@ -30,7 +30,9 @@ async function requestJSON(url, method = "GET", body = null) {
 
   if (!response.ok) {
     const errorMsg = data && data.detail ? data.detail : `HTTP error! status: ${response.status}`;
-    throw new Error(errorMsg);
+    const err = new Error(errorMsg);
+    err.status = response.status;
+    throw err;
   }
 
   return data;

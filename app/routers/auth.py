@@ -1,5 +1,6 @@
 import datetime
 import uuid
+import jwt
 from fastapi import APIRouter, Depends, HTTPException, Response, Request, status
 from sqlalchemy.orm import Session
 import bcrypt
@@ -10,6 +11,11 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 SESSION_COOKIE_NAME = "session_id"
 SESSION_EXPIRY_DAYS = 30
+
+JWT_SECRET = "jwt_access_secret_smart_cart_key_2026"
+JWT_ALGORITHM = "HS256"
+ACCESS_TOKEN_COOKIE_NAME = "access_token"
+REFRESH_TOKEN_COOKIE_NAME = "refresh_token"
 
 def hash_password(password: str) -> str:
     salt = bcrypt.gensalt()
@@ -53,20 +59,51 @@ def get_or_create_session_id(request: Request, response: Response, db: Session =
     )
     return new_token
 
-# Dependency to get current user based on session
-def get_current_user(request: Request, db: Session = Depends(get_db)):
-    session_token = request.cookies.get(SESSION_COOKIE_NAME)
-    if not session_token:
-        return None
-        
-    db_session = db.query(models.Session).filter(models.Session.session_token == session_token).first()
-    if not db_session or db_session.expires_at < datetime.datetime.utcnow():
-        return None
-        
-    if db_session.user_id is None:
-        return None # Guest session
-        
-    return db.query(models.User).filter(models.User.id == db_session.user_id).first()
+# Dependency to get current user based on JWT session
+def get_current_user(request: Request, response: Response, db: Session = Depends(get_db)):
+    access_token = request.cookies.get(ACCESS_TOKEN_COOKIE_NAME)
+    user_id = None
+    
+    if access_token:
+        try:
+            payload = jwt.decode(access_token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+            user_id = payload.get("user_id")
+        except jwt.ExpiredSignatureError:
+            pass
+        except jwt.InvalidTokenError:
+            pass
+            
+    if not user_id:
+        # Try refresh token
+        refresh_token = request.cookies.get(REFRESH_TOKEN_COOKIE_NAME)
+        if refresh_token:
+            db_ref = db.query(models.RefreshToken).filter(
+                models.RefreshToken.token_hash == refresh_token,
+                models.RefreshToken.revoked == False
+            ).first()
+            if db_ref and db_ref.expires_at > datetime.datetime.utcnow():
+                user_id = db_ref.user_id
+                # Issue new access token
+                new_access = jwt.encode(
+                    {
+                        "user_id": user_id,
+                        "role": db_ref.user.role,
+                        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=15)
+                    },
+                    JWT_SECRET,
+                    algorithm=JWT_ALGORITHM
+                )
+                response.set_cookie(
+                    key=ACCESS_TOKEN_COOKIE_NAME,
+                    value=new_access,
+                    httponly=True,
+                    max_age=15 * 60,
+                    samesite="lax"
+                )
+                
+    if user_id:
+        return db.query(models.User).filter(models.User.id == user_id).first()
+    return None
 
 # Dependency to enforce role checks
 def require_roles(allowed_roles: list[str]):
@@ -108,7 +145,28 @@ def login(login_data: schemas.UserLogin, response: Response, request: Request, d
     if not user or not verify_password(login_data.password, user.password_hash):
         raise HTTPException(status_code=400, detail="Invalid email or password.")
         
-    # Associate user with current session or create a new one
+    # Generate JWT access token
+    access_token = jwt.encode(
+        {
+            "user_id": user.id,
+            "role": user.role,
+            "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=15)
+        },
+        JWT_SECRET,
+        algorithm=JWT_ALGORITHM
+    )
+    
+    # Generate Refresh Token
+    refresh_token_val = str(uuid.uuid4())
+    refresh_expiry = datetime.datetime.utcnow() + datetime.timedelta(days=30)
+    db_refresh = models.RefreshToken(
+        user_id=user.id,
+        token_hash=refresh_token_val,
+        expires_at=refresh_expiry
+    )
+    db.add(db_refresh)
+    
+    # Associate user with current session or create a new one for cart compatibility
     session_token = request.cookies.get(SESSION_COOKIE_NAME)
     expiry = datetime.datetime.utcnow() + datetime.timedelta(days=SESSION_EXPIRY_DAYS)
     
@@ -133,6 +191,21 @@ def login(login_data: schemas.UserLogin, response: Response, request: Request, d
     db.commit()
     
     response.set_cookie(
+        key=ACCESS_TOKEN_COOKIE_NAME,
+        value=access_token,
+        httponly=True,
+        max_age=15 * 60,
+        samesite="lax"
+    )
+    response.set_cookie(
+        key=REFRESH_TOKEN_COOKIE_NAME,
+        value=refresh_token_val,
+        httponly=True,
+        max_age=30 * 24 * 60 * 60,
+        expires=refresh_expiry.strftime("%a, %d-%b-%Y %H:%M:%S GMT"),
+        samesite="lax"
+    )
+    response.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=session_token,
         httponly=True,
@@ -147,8 +220,16 @@ def logout(response: Response, request: Request, db: Session = Depends(get_db)):
     session_token = request.cookies.get(SESSION_COOKIE_NAME)
     if session_token:
         db.query(models.Session).filter(models.Session.session_token == session_token).delete()
-        db.commit()
+    
+    refresh_token = request.cookies.get(REFRESH_TOKEN_COOKIE_NAME)
+    if refresh_token:
+        db.query(models.RefreshToken).filter(models.RefreshToken.token_hash == refresh_token).update({models.RefreshToken.revoked: True})
+        
+    db.commit()
+    
     response.delete_cookie(SESSION_COOKIE_NAME)
+    response.delete_cookie(ACCESS_TOKEN_COOKIE_NAME)
+    response.delete_cookie(REFRESH_TOKEN_COOKIE_NAME)
     return {"message": "Logged out successfully"}
 
 @router.get("/me")

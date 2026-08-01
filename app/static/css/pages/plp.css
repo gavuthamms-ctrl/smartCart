@@ -42,28 +42,20 @@
   gap: 12px;
 }
 
-.filter-group h4 {
-  font-family: var(--font-heading);
-  margin: 0;
-  font-size: 0.95rem;
-  color: var(--text-primary);
-}
-
-.price-inputs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.price-inputs input {
+.filter-group .price-inputs input {
   width: 100%;
-  background: white;
+  background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--glass-border);
   padding: 8px 10px;
   border-radius: 8px;
   font-family: var(--font-body);
   font-size: 0.85rem;
   outline: none;
+  color: var(--text-primary);
+}
+
+.price-inputs input:focus {
+  border-color: var(--accent-primary);
 }
 
 .checkbox-list, .radio-list {
@@ -82,7 +74,7 @@
 }
 
 .filter-checkbox-label input, .filter-radio-label input {
-  accent-color: var(--accent-primary);
+  accent-color: var(--accent-primary-light);
 }
 
 /* Color Swatches styling */
@@ -93,20 +85,20 @@
 }
 
 .swatch-btn {
-  background: white;
+  background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--glass-border);
   padding: 6px 12px;
   border-radius: var(--radius-pill);
   font-size: 0.75rem;
   cursor: pointer;
   font-family: var(--font-body);
-  font-weight: 500;
+  font-weight: 600;
   transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
   color: var(--text-secondary);
 }
 
 .swatch-btn:hover {
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .swatch-btn.active {
@@ -117,8 +109,8 @@
 
 .clear-all-btn {
   background: transparent;
-  border: 1px dashed var(--accent-primary);
-  color: var(--accent-primary);
+  border: 1px dashed var(--accent-primary-light);
+  color: var(--accent-primary-light);
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 0.85rem;
@@ -130,7 +122,7 @@
 }
 
 .clear-all-btn:hover {
-  background: rgba(232, 148, 12, 0.1);
+  background: rgba(59, 95, 224, 0.1);
 }
 
 /* Results Section */

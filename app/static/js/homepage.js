@@ -231,7 +231,11 @@ async function loadFeatureBanner() {
   try {
     const feature = await window.API.getJSON("/api/homepage/feature");
     if (!feature) {
-      banner.style.display = "none";
+      banner.innerHTML = `
+        <div style="text-align: center; padding: 40px; color: var(--text-secondary); width: 100%; border: 1px dashed var(--glass-border); border-radius: 12px;">
+          <p>No featured collection right now. Check back later!</p>
+        </div>
+      `;
       return;
     }
     
@@ -247,6 +251,11 @@ async function loadFeatureBanner() {
     `;
   } catch (err) {
     console.error("Failed to load feature banner:", err);
+    banner.innerHTML = `
+      <div style="text-align: center; padding: 40px; color: var(--text-secondary); width: 100%;">
+        <p>Failed to load featured banner.</p>
+      </div>
+    `;
   }
 }
 
