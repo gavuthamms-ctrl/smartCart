@@ -78,7 +78,7 @@ def admin_get_products(db: Session = Depends(get_db), current_user=admin_user_de
         res.append({
             "id": p.id,
             "title": p.title,
-            "slug": p.title.lower().replace(" ", "-"),
+            "slug": p.slug or p.title.lower().replace(" ", "-"),
             "price": p.mrp,
             "selling_price": p.selling_price,
             "brand": p.brand,
@@ -307,7 +307,7 @@ def admin_get_unassigned_products(db: Session = Depends(get_db), current_user=ad
     return [{
         "id": p.id,
         "title": p.title,
-        "slug": p.title.lower().replace(" ", "-")
+        "slug": p.slug or p.title.lower().replace(" ", "-")
     } for p in unassigned]
 
 

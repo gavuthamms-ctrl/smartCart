@@ -1,305 +1,246 @@
 {% extends "base.html" %}
 
-{% block title %}Smart Cart | My Account{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="/static/css/pages/checkout.css">
-<style>
-  .account-layout {
-    display: grid;
-    grid-template-columns: 240px 1fr;
-    gap: 30px;
-    margin-top: 20px;
-  }
-  .account-sidebar {
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .account-sidebar-btn {
-    background: transparent;
-    border: none;
-    font-family: var(--font-heading);
-    font-weight: 600;
-    font-size: 0.95rem;
-    color: var(--text-secondary);
-    cursor: pointer;
-    text-align: left;
-    padding: 10px;
-    border-radius: 8px;
-    transition: background 150ms, color 150ms;
-  }
-  .account-sidebar-btn:hover, .account-sidebar-btn.active {
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--text-primary);
-  }
-  .account-panel {
-    display: none;
-    padding: 30px;
-    flex-direction: column;
-    gap: 20px;
-  }
-  .account-panel.active {
-    display: flex;
-  }
-  .order-history-card {
-    display: flex;
-    gap: 15px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    padding-bottom: 15px;
-    align-items: center;
-    cursor: pointer;
-  }
-  .order-history-card img {
-    width: 60px;
-    height: 60px;
-    object-fit: contain;
-    border-radius: 8px;
-    border: 1px solid var(--glass-border);
-    background: rgba(255, 255, 255, 0.02);
-  }
-  .order-status-badge {
-    padding: 4px 10px;
-    border-radius: var(--radius-pill);
-    font-size: 0.75rem;
-    font-weight: bold;
-    text-transform: uppercase;
-  }
-  .badge-placed { background: rgba(255, 255, 255, 0.05); color: var(--text-primary); }
-  .badge-confirmed { background: rgba(59, 95, 224, 0.1); color: var(--accent-primary-light); }
-  .badge-shipped { background: rgba(255, 182, 146, 0.1); color: var(--accent-secondary); }
-  .badge-delivered { background: rgba(31, 174, 122, 0.1); color: var(--accent-secondary); }
-  .badge-cancelled { background: rgba(255, 180, 171, 0.1); color: var(--error); }
-</style>
-{% endblock %}
+{% block title %}Smart Cart | Customer Dashboard{% endblock %}
 
 {% block content %}
-<div class="account-layout">
-  <!-- Sidebar navigation -->
-  <aside class="account-sidebar glass-panel">
-    <button class="account-sidebar-btn active" onclick="switchPanel('orders')">📋 Order History</button>
-    <button class="account-sidebar-btn" onclick="switchPanel('addresses')">🏠 Saved Addresses</button>
-    <button class="account-sidebar-btn" onclick="logoutCustomer()">🚪 Log Out</button>
-  </aside>
-
-  <!-- Panel: Order History -->
-  <main class="account-panel glass-panel active" id="panel-orders">
-    <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.4rem;">Order History</h3>
-    <div id="orders-list-container" style="display: flex; flex-direction: column; gap: 15px;">
-      <!-- Orders loaded dynamically -->
-    </div>
-
-    <!-- Order Detail View Overlay modal container (hidden by default) -->
-    <div id="order-detail-overlay-view" style="display: none; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 20px; flex-direction: column; gap: 15px;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h4 style="margin: 0;" id="detail-order-number">Order Details</h4>
-        <button class="btn-cta" onclick="hideOrderDetail()" style="min-height: 30px; padding: 4px 10px; font-size: 0.8rem;">Back to list</button>
+<div class="space-y-8" id="account-dashboard-wrapper">
+  
+  <!-- Dashboard Stats Grid -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    
+    <!-- Total Invested Stats -->
+    <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm flex flex-col justify-between">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Total Invested</span>
+        <h2 class="text-3xl font-black text-on-surface mt-2" id="stats-total-invested">₹0</h2>
       </div>
-
-      <div style="display: grid; grid-template-columns: 1fr 280px; gap: 20px;">
-        <!-- Left: Items list & address -->
-        <div style="display: flex; flex-direction: column; gap: 15px;">
-          <div id="detail-items-list" style="display: flex; flex-direction: column; gap: 12px;"></div>
-          <div id="detail-delivery-address" style="background: rgba(0,0,0,0.02); padding: 15px; border-radius: 8px; font-size: 0.85rem; line-height: 1.4;"></div>
-        </div>
-
-        <!-- Right: Status History Timeline -->
-        <div style="background: rgba(0,0,0,0.01); padding: 15px; border-radius: 8px; border-left: 1px solid var(--glass-border);">
-          <h5 style="margin: 0 0 10px 0; text-transform: uppercase; color: var(--text-secondary); font-size: 0.8rem;">Status Timeline</h5>
-          <div class="timeline-vertical" id="detail-timeline-history" style="padding-left: 20px;"></div>
-        </div>
+      <div class="flex items-center gap-1 text-xs text-primary font-bold mt-4" id="stats-mom-growth-wrapper">
+        <span class="material-symbols-outlined text-sm">trending_up</span>
+        <span id="stats-mom-growth">+12.5% from last month</span>
       </div>
     </div>
-  </main>
 
-  <!-- Panel: Saved Addresses -->
-  <main class="account-panel glass-panel" id="panel-addresses">
-    <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.4rem;">Saved Addresses</h3>
-    <div id="addresses-list-container" class="address-grid" style="gap: 15px;">
-      <!-- Addresses loaded dynamically -->
+    <!-- Vault / Wishlist Items -->
+    <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm flex flex-col justify-between">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Wishlisted Items</span>
+        <h2 class="text-3xl font-black text-on-surface mt-2" id="stats-wishlist-count">0</h2>
+      </div>
+      <a href="/wishlist" class="text-xs text-primary font-bold underline mt-4 flex items-center gap-1">
+        <span>View Wishlist</span>
+        <span class="material-symbols-outlined text-xs">arrow_forward</span>
+      </a>
     </div>
-  </main>
+
+    <!-- Premium Member Banner Stub -->
+    <div class="bg-primary text-white border border-primary/20 rounded-canvas p-6 shadow-sm flex flex-col justify-between">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-white/80">Loyalty Tier (Stub)</span>
+        <h2 class="text-2xl font-black mt-2">Premium Gold</h2>
+      </div>
+      <p class="text-xs text-white/95 mt-4">Estimated ₹420 saved in shipping fees since signup.</p>
+    </div>
+
+  </section>
+
+  <!-- Live Flash Deal Countdown Widget -->
+  <section id="dashboard-flash-deal" class="bg-on-surface text-white rounded-canvas p-6 flex flex-col md:flex-row items-center justify-between gap-6 border border-gray-800 shadow-xl" style="display: none;">
+    <div class="space-y-1">
+      <div class="flex items-center gap-2">
+        <span class="bg-secondary text-on-surface font-extrabold text-[10px] px-2 py-0.5 rounded-pill uppercase tracking-wider">Flash Deal</span>
+        <span class="text-xs text-white/80">Don't miss out on special price updates!</span>
+      </div>
+      <h3 class="text-xl font-bold tracking-tight mt-1" id="dash-deal-title">Flagship earbuds</h3>
+      <div class="flex items-baseline gap-2 mt-2">
+        <span class="text-2xl font-black text-secondary" id="dash-deal-price">₹1,999</span>
+        <span class="text-xs text-white/60 line-through" id="dash-deal-mrp">₹4,999</span>
+      </div>
+    </div>
+    <div class="bg-white/10 rounded-component p-4 flex flex-col items-center gap-1 border border-white/10">
+      <span class="text-[10px] font-bold uppercase tracking-widest text-white/70">Timer Ends In</span>
+      <span id="dash-deal-timer" class="font-mono text-2xl font-black text-secondary">00:00:00</span>
+      <a href="/products" id="dash-deal-link" class="bg-secondary text-on-surface px-4 py-1.5 rounded-pill font-bold text-xs mt-2 hover:opacity-95 transition-all">Buy Now</a>
+    </div>
+  </section>
+
+  <!-- Order Progress Tracking & History -->
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <!-- Active Orders list -->
+    <div class="lg:col-span-2 space-y-6">
+      <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm">
+        <h3 class="text-lg font-extrabold tracking-tight text-on-surface mb-6">Order Status Tracking</h3>
+        <div id="orders-list-container" class="space-y-6">
+          <div class="text-sm text-on-surface-variant">Loading orders...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side: Recent Activity Feed & Quick Actions -->
+    <div class="space-y-6">
+      <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm">
+        <h3 class="text-lg font-extrabold tracking-tight text-on-surface mb-4">Recent Activity</h3>
+        <ul id="activity-feed-container" class="space-y-4">
+          <!-- Populated dynamically -->
+        </ul>
+      </div>
+
+      <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm flex flex-col gap-2">
+        <h3 class="text-lg font-extrabold tracking-tight text-on-surface mb-2">Quick Actions</h3>
+        <a href="/products" class="w-full text-center bg-surface border border-gray-200 text-on-surface py-3 rounded-pill text-xs font-bold hover:bg-gray-50 transition-all">Browse Catalog</a>
+        <button onclick="logoutCustomer()" class="w-full text-center border border-error bg-error/5 text-error py-3 rounded-pill text-xs font-bold hover:bg-error/10 transition-all">Sign Out</button>
+      </div>
+    </div>
+
+  </section>
+
 </div>
-{% endblock %}
 
-{% block extra_js %}
 <script>
-  document.addEventListener("DOMContentLoaded", async () => {
-    // Check if user is logged in first
+  // Helper to map order status to progress percentage
+  function getProgressPercentage(status) {
+    const statusMap = {
+      "placed": 15,
+      "confirmed": 35,
+      "shipped": 65,
+      "out_for_delivery": 85,
+      "delivered": 100,
+      "cancelled": 0
+    };
+    return statusMap[status.toLowerCase()] || 10;
+  }
+
+  async function loadDashboardStats() {
     try {
-      const me = await window.API.getJSON("/api/auth/me");
-      if (!me) {
-        window.location.href = "/account"; // Redirect/force login
+      const stats = await window.API.getJSON("/api/account/stats");
+      
+      // Update stats counters
+      document.getElementById("stats-total-invested").textContent = `₹${stats.total_invested}`;
+      document.getElementById("stats-mom-growth").textContent = `${stats.mom_growth_percent >= 0 ? '+' : ''}${stats.mom_growth_percent}% MoM Growth`;
+      document.getElementById("stats-wishlist-count").textContent = stats.wishlist_count;
+
+      // Render recent activity feed
+      const activityFeed = document.getElementById("activity-feed-container");
+      if (stats.recent_activity.length === 0) {
+        activityFeed.innerHTML = `<li class="text-xs text-on-surface-variant">No recent account activity logged.</li>`;
+      } else {
+        activityFeed.innerHTML = stats.recent_activity.map(act => `
+          <li class="flex gap-3 text-xs leading-normal">
+            <span class="material-symbols-outlined text-primary text-sm">${act.type === 'wishlist' ? 'favorite' : 'explore'}</span>
+            <div>
+              <p class="text-on-surface font-semibold">${act.message}</p>
+              <span class="text-[10px] text-on-surface-variant/80">${act.timestamp}</span>
+            </div>
+          </li>
+        `).join("");
+      }
+
+      // Flash Deal Live countdown setup
+      if (stats.flash_deal) {
+        const deal = stats.flash_deal;
+        document.getElementById("dashboard-flash-deal").style.display = "flex";
+        document.getElementById("dash-deal-title").textContent = deal.title;
+        document.getElementById("dash-deal-price").textContent = `₹${deal.selling_price}`;
+        document.getElementById("dash-deal-mrp").textContent = `₹${deal.mrp}`;
+        document.getElementById("dash-deal-link").href = `/products/${deal.slug}`;
+        
+        startDashboardTimer(deal.deal_end_timestamp);
+      }
+
+    } catch (err) {
+      console.error("Failed to load dashboard stats:", err);
+    }
+  }
+
+  function startDashboardTimer(endTimestamp) {
+    const timerEl = document.getElementById("dash-deal-timer");
+    
+    function updateTimer() {
+      const now = Math.floor(Date.now() / 1000);
+      const diff = endTimestamp - now;
+      if (diff <= 0) {
+        timerEl.textContent = "00:00:00";
         return;
       }
       
-      // Load orders and addresses
-      await loadOrders();
-      await loadAddresses();
-    } catch (err) {
-      window.location.href = "/account";
+      const hrs = Math.floor(diff / 3600).toString().padStart(2, '0');
+      const mins = Math.floor((diff % 3600) / 60).toString().padStart(2, '0');
+      const secs = (diff % 60).toString().padStart(2, '0');
+      timerEl.textContent = `${hrs}:${mins}:${secs}`;
     }
-  });
+    
+    updateTimer();
+    setInterval(updateTimer, 1000);
+  }
 
-  window.switchPanel = (panelName) => {
-    const btns = document.querySelectorAll(".account-sidebar-btn");
-    btns.forEach(btn => {
-      btn.classList.remove("active");
-      if (btn.textContent.toLowerCase().includes(panelName)) {
-        btn.classList.add("active");
-      }
-    });
-
-    const panels = document.querySelectorAll(".account-panel");
-    panels.forEach(p => p.classList.remove("active"));
-    document.getElementById(`panel-${panelName}`).classList.add("active");
-  };
-
-  async function loadOrders() {
-    const container = document.getElementById("orders-list-container");
-    container.style.display = "flex";
-    document.getElementById("order-detail-overlay-view").style.display = "none";
-
+  async function loadOrderHistory() {
     try {
       const orders = await window.API.getJSON("/api/orders");
-      if (orders.length === 0) {
-        container.innerHTML = `<p style="color: var(--text-secondary); padding: 20px; text-align: center;">You have not placed any orders yet.</p>`;
-        return;
-      }
-
-      container.innerHTML = orders.map(order => `
-        <div class="order-history-card glass-panel" onclick="viewOrderDetail(${order.id})" style="background: white; padding: 15px; border-radius: var(--radius-card);">
-          <img src="${order.thumbnail}" alt="product thumbnail">
-          <div style="flex: 1;">
-            <h4 style="margin: 0 0 5px 0;">Order #${order.id}</h4>
-            <span style="font-size: 0.8rem; color: var(--text-secondary);">Placed: ${order.placed_at}</span>
-          </div>
-          <div style="text-align: right; display: flex; flex-direction: column; gap: 6px; align-items: flex-end;">
-            <span style="font-weight: bold; color: var(--text-primary);">₹${order.total}</span>
-            <span class="order-status-badge badge-${order.status}">${order.status}</span>
-          </div>
-        </div>
-      `).join("");
-    } catch (err) {
-      console.error(err);
-    }
-  }
-
-  async function loadAddresses() {
-    const container = document.getElementById("addresses-list-container");
-    try {
-      const summary = await window.API.getJSON("/api/checkout/summary");
-      if (summary.addresses.length === 0) {
-        container.innerHTML = `<p style="color: var(--text-secondary);">No saved addresses found.</p>`;
-        return;
-      }
-
-      container.innerHTML = summary.addresses.map(addr => `
-        <div class="address-option-card" style="cursor: default;">
-          <div style="flex: 1;">
-            <h4 style="margin: 0 0 5px 0;">
-              ${addr.name} 
-              ${addr.is_default ? `<span style="background: var(--accent-secondary); color: white; padding: 2px 6px; font-size: 0.65rem; border-radius: 4px; font-weight: bold; margin-left: 5px;">DEFAULT</span>` : ""}
-            </h4>
-            <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
-              ${addr.line1}, ${addr.city}, ${addr.state} - ${addr.pincode}<br>
-              Phone: ${addr.phone}
-            </p>
-          </div>
-        </div>
-      `).join("");
-    } catch (err) {
-      console.error(err);
-    }
-  }
-
-  window.viewOrderDetail = async (orderId) => {
-    document.getElementById("orders-list-container").style.display = "none";
-    const detailsView = document.getElementById("order-detail-overlay-view");
-    detailsView.style.display = "flex";
-
-    try {
-      const order = await window.API.getJSON(`/api/orders/${orderId}`);
-      document.getElementById("detail-order-number").textContent = `Order Detail #${order.id}`;
-
-      // Render Items list
-      document.getElementById("detail-items-list").innerHTML = order.items.map(item => `
-        <div style="display: flex; gap: 10px; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.03); padding-bottom: 10px;">
-          <img src="${item.image}" alt="${item.title}" style="width: 45px; height: 45px; object-fit: contain; background: white; border-radius: 4px; border: 1px solid var(--glass-border);">
-          <div style="flex: 1;">
-            <h5 style="margin: 0; font-size: 0.85rem;">${item.title} (Color: ${item.color})</h5>
-            <span style="font-size: 0.75rem; color: var(--text-secondary);">Qty: ${item.qty} &bull; Price: ₹${item.price_at_purchase}</span>
-          </div>
-          ${item.tracking_id ? `<span style="font-size: 0.75rem; background: var(--glass-tint-blue); padding: 2px 6px; border-radius: 4px;">Tracking: ${item.tracking_id}</span>` : ""}
-        </div>
-      `).join("");
-
-      // Render Address
-      if (order.address) {
-        document.getElementById("detail-delivery-address").innerHTML = `
-          <h4 style="margin: 0 0 5px 0;">Delivery Address:</h4>
-          <strong>${order.address.name}</strong><br>
-          ${order.address.line1}, ${order.address.city}, ${order.address.state} - ${order.address.pincode}<br>
-          Phone: ${order.address.phone}
-        `;
-      } else {
-        document.getElementById("detail-delivery-address").innerHTML = "No shipping address associated with this order.";
-      }
-
-      // Render Status History Timeline
-      const statuses = ["placed", "confirmed", "packed", "shipped", "out_for_delivery", "delivered"];
-      const isCancelled = order.status === "cancelled" || order.status === "refunded";
+      const list = document.getElementById("orders-list-container");
       
-      let timelineHtml = "";
-      if (isCancelled) {
-        timelineHtml = `
-          <div class="timeline-node active">
-            <h4 style="color: var(--error);">${order.status.toUpperCase()}</h4>
-            <p>Order Cancelled</p>
+      if (!orders || orders.length === 0) {
+        list.innerHTML = `<div class="text-xs text-on-surface-variant">No order history available. Place your first order today!</div>`;
+        return;
+      }
+
+      list.innerHTML = orders.map(ord => {
+        const pct = getProgressPercentage(ord.status);
+        const statusColors = {
+          "placed": "bg-gray-100 text-gray-800",
+          "confirmed": "bg-blue-100 text-blue-800",
+          "shipped": "bg-orange-100 text-orange-800",
+          "out_for_delivery": "bg-yellow-100 text-yellow-800",
+          "delivered": "bg-green-100 text-green-800",
+          "cancelled": "bg-red-100 text-red-800"
+        };
+        
+        return `
+          <div class="border border-gray-100 rounded-component p-4 space-y-3">
+            <div class="flex justify-between items-center text-xs">
+              <div>
+                <span class="font-bold text-on-surface">Order #${ord.id}</span>
+                <span class="text-on-surface-variant/80 ml-2">Placed: ${ord.placed_at}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-pill font-bold uppercase text-[9px] ${statusColors[ord.status.toLowerCase()] || 'bg-gray-100 text-gray-800'}">${ord.status}</span>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="space-y-1">
+              <div class="w-full bg-gray-100 rounded-pill h-2 overflow-hidden">
+                <div class="bg-primary h-full rounded-pill transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-on-surface-variant/80 font-semibold">
+                <span>Placed (15%)</span>
+                <span>Shipped (65%)</span>
+                <span>Delivered (100%)</span>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-center pt-2 border-t border-gray-50 text-xs">
+              <span class="font-bold text-primary">Total: ₹${ord.total}</span>
+              <a href="/support" class="text-xs text-on-surface-variant underline hover:text-primary">Need Help?</a>
+            </div>
           </div>
         `;
-      } else {
-        // Find current step index
-        const currentIdx = statuses.indexOf(order.status);
-        timelineHtml = statuses.map((st, idx) => {
-          const isCompleted = idx < currentIdx;
-          const isActive = idx === currentIdx;
-          const classStr = isCompleted ? "completed" : (isActive ? "active" : "");
-          
-          // Try to find historical date
-          const hist = order.history.find(h => h.status === st);
-          const dateStr = hist ? hist.changed_at : "";
-          const noteStr = hist ? hist.note : "";
-
-          return `
-            <div class="timeline-node ${classStr}">
-              <h4 style="text-transform: capitalize;">${st.replace("_", " ")}</h4>
-              ${dateStr ? `<p style="font-size: 0.7rem; color: var(--text-secondary);">${dateStr}</p>` : ""}
-              ${noteStr ? `<p style="font-size: 0.75rem; margin-top: 2px;">${noteStr}</p>` : ""}
-            </div>
-          `;
-        }).join("");
-      }
-      document.getElementById("detail-timeline-history").innerHTML = timelineHtml;
+      }).join("");
 
     } catch (err) {
       console.error(err);
     }
-  };
+  }
 
-  window.hideOrderDetail = () => {
-    document.getElementById("orders-list-container").style.display = "flex";
-    document.getElementById("order-detail-overlay-view").style.display = "none";
-  };
-
-  window.logoutCustomer = async () => {
+  async function logoutCustomer() {
     try {
       await window.API.postJSON("/api/auth/logout");
       window.location.href = "/";
     } catch (err) {
-      window.location.href = "/";
+      console.error(err);
     }
-  };
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadDashboardStats();
+    loadOrderHistory();
+  });
 </script>
 {% endblock %}

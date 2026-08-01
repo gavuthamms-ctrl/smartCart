@@ -30,6 +30,9 @@ class CreateCouponRequest(BaseModel):
 def validate_coupon_rules(db: Session, coupon: models.Coupon, cart: models.Cart, user_id: Optional[int], payment_method: Optional[str]):
     now = datetime.datetime.utcnow()
 
+    if not coupon.active:
+        raise HTTPException(status_code=400, detail="Coupon code is invalid or inactive.")
+
     # Time window validation
     if now < coupon.starts_at or now > coupon.expires_at:
         raise HTTPException(status_code=400, detail="Coupon code is expired or not active yet.")

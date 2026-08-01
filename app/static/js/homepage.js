@@ -395,7 +395,7 @@ async function loadPersonalizedRecommendations() {
     if (hasViewed) {
       recentlyViewedContainer.innerHTML = data.recently_viewed.map((p, idx) => `
         <div class="product-card" style="flex: 0 0 240px; transition-delay: ${idx * 50}ms;">
-          <a href="/products/${p.id}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
+          <a href="/products/${p.slug}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
             <div class="product-card-img-wrapper" style="height: 180px; display: flex; align-items: center; justify-content: center; background: var(--glass-surface-alt); border-radius: var(--radius-card); overflow: hidden;">
               <img src="${p.image_url}" alt="${p.title}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
             </div>
@@ -412,7 +412,7 @@ async function loadPersonalizedRecommendations() {
     if (hasRecs) {
       recommendedContainer.innerHTML = data.recommended.map((p, idx) => `
         <div class="product-card" style="flex: 0 0 240px; transition-delay: ${idx * 50}ms;">
-          <a href="/products/${p.id}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
+          <a href="/products/${p.slug}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
             <div class="product-card-img-wrapper" style="height: 180px; display: flex; align-items: center; justify-content: center; background: var(--glass-surface-alt); border-radius: var(--radius-card); overflow: hidden;">
               <img src="${p.image_url}" alt="${p.title}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
             </div>

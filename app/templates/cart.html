@@ -3,9 +3,174 @@
 {% block title %}Smart Cart | Shopping Cart{% endblock %}
 
 {% block content %}
-<div class="glass-panel" style="padding: 40px; text-align: center; margin-top: 50px;">
-  <h1 style="font-family: var(--font-heading); color: var(--text-primary); font-size: 2.2rem; margin-bottom: 10px;">Your Cart</h1>
-  <p style="color: var(--text-secondary); margin-bottom: 20px;">Review items, quantity adjustments, order billing details.</p>
-  <p style="font-style: italic; color: var(--text-secondary); font-size: 0.9rem;"><!-- Module 4 populates this --></p>
+<div class="space-y-6">
+  <div>
+    <h1 class="text-3xl md:text-5xl font-black tracking-tight leading-none text-on-surface">Your Cart</h1>
+    <p class="text-sm text-on-surface-variant mt-2">Adjust quantities, apply promo coupon codes, and review invoice details.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+    <!-- Left Column: List of items -->
+    <div class="lg:col-span-2 space-y-4" id="cart-items-container">
+      <div class="bg-white border border-gray-100 rounded-canvas p-6 text-center text-on-surface-variant">
+        Loading cart details...
+      </div>
+    </div>
+
+    <!-- Right Column: Summary Panel with distinct solid black border -->
+    <aside class="space-y-6">
+      <div class="bg-white border-2 border-on-surface rounded-canvas p-6 flex flex-col gap-4">
+        <h3 class="text-lg font-extrabold tracking-tight text-on-surface">Order Summary</h3>
+        
+        <div class="space-y-2 border-b border-gray-100 pb-4 text-sm">
+          <div class="flex justify-between">
+            <span class="text-on-surface-variant">MRP Total</span>
+            <span class="text-on-surface font-semibold" id="summary-mrp">₹0</span>
+          </div>
+          <div class="flex justify-between text-primary">
+            <span>Product Discount</span>
+            <span class="font-bold" id="summary-discount">-₹0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-on-surface-variant">Subtotal</span>
+            <span class="text-on-surface font-semibold" id="summary-subtotal">₹0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-on-surface-variant">Delivery Fee</span>
+            <span class="text-on-surface font-semibold" id="summary-shipping">₹0</span>
+          </div>
+        </div>
+
+        <!-- Coupon input pill box -->
+        <div class="flex flex-col gap-2">
+          <label class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Promo Code</label>
+          <div class="flex gap-2 relative bg-surface border border-gray-200 rounded-pill p-1">
+            <input type="text" id="cart-coupon-input" placeholder="Enter Coupon Code" class="pl-3 pr-2 py-2 bg-transparent text-sm w-full focus:outline-none uppercase">
+            <button class="bg-secondary text-on-surface font-extrabold px-5 py-2 rounded-pill hover:opacity-95 text-xs transition-all" onclick="applyPromoCoupon()">Apply</button>
+          </div>
+          <div id="cart-coupon-status" class="text-xs font-bold mt-1"></div>
+        </div>
+
+        <div class="flex justify-between items-baseline pt-4 border-t border-gray-100">
+          <span class="text-base font-extrabold">Estimated Total</span>
+          <span class="text-2xl font-black text-primary" id="summary-total">₹0</span>
+        </div>
+
+        <button class="w-full bg-primary text-white py-3.5 rounded-pill font-bold hover:bg-primary/95 shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2" onclick="navigateToCheckout()">
+          <span>Proceed to Checkout</span>
+          <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </button>
+
+        <div class="flex items-center justify-center gap-2 text-xs text-on-surface-variant mt-2">
+          <span class="material-symbols-outlined text-sm">lock</span>
+          <span>Secure 256-Bit SSL Checkout</span>
+        </div>
+      </div>
+    </aside>
+  </div>
 </div>
+
+<script>
+  async function renderCartPage() {
+    try {
+      const cart = await window.API.getJSON("/api/cart");
+      const container = document.getElementById("cart-items-container");
+      
+      if (!cart || !cart.items || cart.items.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white border border-gray-100 rounded-canvas p-12 text-center text-on-surface-variant flex flex-col items-center gap-4">
+            <span class="material-symbols-outlined text-4xl text-gray-300">shopping_cart</span>
+            <p>Your shopping cart is empty.</p>
+            <a href="/products" class="bg-primary text-white px-6 py-3 rounded-pill font-bold text-xs hover:bg-primary/95 transition-all">Shop Products</a>
+          </div>
+        `;
+        updateSummaryPanel(0, 0, 0, 0, 0);
+        return;
+      }
+
+      container.innerHTML = cart.items.map(item => `
+        <div class="bg-white border border-gray-100 rounded-canvas p-4 md:p-6 flex flex-col sm:flex-row gap-4 items-center justify-between shadow-sm relative">
+          <div class="flex items-center gap-4 w-full sm:w-auto">
+            <div class="w-20 h-20 bg-surface rounded-component border border-gray-100 overflow-hidden flex items-center justify-center">
+              <img src="${item.image}" alt="${item.title}" class="max-h-full max-w-full object-contain">
+            </div>
+            <div>
+              <h3 class="font-extrabold text-on-surface text-base leading-tight">${item.title}</h3>
+              <p class="text-xs text-on-surface-variant mt-1">Color: ${item.color} • SKU: ${item.sku}</p>
+              <button class="flex items-center gap-1 text-xs text-error hover:underline mt-2 font-bold" onclick="removeCartItem(${item.id})">
+                <span class="material-symbols-outlined text-xs">delete</span>
+                <span>Remove</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto mt-4 sm:mt-0">
+            <!-- Quantity adjustment stepper -->
+            <div class="flex items-center gap-3 bg-surface border border-gray-200 rounded-pill p-1">
+              <button class="w-8 h-8 rounded-full flex items-center justify-center text-primary font-bold hover:bg-gray-100" onclick="updateQty(${item.id}, ${item.qty - 1})">-</button>
+              <span class="text-sm font-bold w-4 text-center">${item.qty}</span>
+              <button class="w-8 h-8 rounded-full flex items-center justify-center text-primary font-bold hover:bg-gray-100" onclick="updateQty(${item.id}, ${item.qty + 1})">+</button>
+            </div>
+
+            <div class="text-right">
+              <span class="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded-badge">₹${item.selling_price * item.qty}</span>
+              ${item.mrp > item.selling_price ? `<p class="text-xs text-on-surface-variant line-through mt-1">₹${item.mrp * item.qty}</p>` : ""}
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      const summary = cart.summary;
+      updateSummaryPanel(summary.mrp_total, summary.discount, summary.subtotal, summary.shipping, summary.total);
+
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  function updateSummaryPanel(mrp, discount, subtotal, shipping, total) {
+    document.getElementById("summary-mrp").textContent = `₹${mrp}`;
+    document.getElementById("summary-discount").textContent = `-₹${discount}`;
+    document.getElementById("summary-subtotal").textContent = `₹${subtotal}`;
+    document.getElementById("summary-shipping").textContent = `₹${shipping}`;
+    document.getElementById("summary-total").textContent = `₹${total}`;
+  }
+
+  async function updateQty(itemId, qty) {
+    if (qty < 1) return;
+    try {
+      await window.Cart.updateItemQty(itemId, qty);
+      await renderCartPage();
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  async function removeCartItem(itemId) {
+    try {
+      await window.Cart.removeItem(itemId);
+      await renderCartPage();
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  async function applyPromoCoupon() {
+    const code = document.getElementById("cart-coupon-input").value.trim();
+    const statusBox = document.getElementById("cart-coupon-status");
+    if (!code) return;
+
+    try {
+      const res = await window.API.postJSON("/api/coupons/apply", { code });
+      statusBox.className = "text-xs font-bold mt-1 text-primary";
+      statusBox.textContent = `Coupon applied! You saved ₹${res.discount_applied}`;
+      await renderCartPage();
+    } catch (err) {
+      statusBox.className = "text-xs font-bold mt-1 text-error";
+      statusBox.textContent = err.message || "Failed to apply coupon.";
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", renderCartPage);
+</script>
 {% endblock %}

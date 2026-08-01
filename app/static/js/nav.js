@@ -123,11 +123,11 @@ function renderAutocomplete(data) {
       <div class="suggest-section" style="padding: 8px 0;">
         <h5 style="margin: 0 14px 6px 14px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-family: var(--font-heading);">Products</h5>
         ${data.products.map(p => `
-          <a href="/products/${p.id}" class="suggest-item" style="display: flex; align-items: center; padding: 6px 14px; text-decoration: none; color: var(--text-primary); font-size: 0.85rem; gap: 10px;">
-            <img src="${p.image_url || '/static/images/placeholder.jpg'}" alt="${p.title}" style="width: 32px; height: 32px; object-fit: contain; border-radius: 4px; background: var(--glass-surface-alt);">
+          <a href="/products/${p.slug}" class="suggest-item" style="display: flex; align-items: center; padding: 6px 14px; text-decoration: none; color: var(--text-primary); font-size: 0.85rem; gap: 10px;">
+            <img src="${p.thumbnail || p.image_url || '/static/images/placeholder.jpg'}" alt="${p.title}" style="width: 32px; height: 32px; object-fit: contain; border-radius: 4px; background: var(--glass-surface-alt);">
             <div style="display: flex; flex-direction: column;">
               <span style="font-weight: 500;">${p.title}</span>
-              <span style="font-size: 0.75rem; color: var(--accent-primary);">₹${p.selling_price}</span>
+              <span style="font-size: 0.75rem; color: var(--accent-primary);">₹${p.selling_price || ''}</span>
             </div>
           </a>
         `).join("")}

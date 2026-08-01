@@ -139,10 +139,10 @@ def place_checkout_order(
             status="placed" if req.payment_method == "cod" else "pending",
             payment_method=req.payment_method,
             payment_status="paid" if req.payment_method == "cod" else "pending",
-            subtotal=totals["subtotal"],
-            discount_total=validation["totals"]["discount"] + discount_val,
-            delivery_fee=totals["delivery_fee"],
-            total=totals["total"],
+            subtotal=totals.get("subtotal", 0.0),
+            discount_total=validation["totals"].get("discount", 0.0) + discount_val,
+            delivery_fee=totals.get("delivery_fee", totals.get("shipping", 0.0)),
+            total=totals.get("total", 0.0),
             coupon_code=coupon_applied
         )
         db.add(order)
@@ -157,7 +157,7 @@ def place_checkout_order(
                 offer_id=item.offer_id,
                 variant_id=item.variant_id,
                 qty=item.qty,
-                price_at_order_time=item.price_at_add_time,
+                price_at_purchase=item.price_at_add_time,
                 hsn_code=item.product.hsn_code or "8518"
             )
             db.add(order_item)

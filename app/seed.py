@@ -353,9 +353,34 @@ def seed_db():
             }
         ]
 
+        import re
+        def generate_unique_product_slug(title: str, database) -> str:
+            base_slug = re.sub(r'[^a-z0-9\-]', '', title.lower().replace(" ", "-"))
+            base_slug = re.sub(r'-+', '-', base_slug).strip('-')
+            slug_candidate = base_slug
+            counter = 1
+            while database.query(models.Product).filter(models.Product.slug == slug_candidate).first() is not None:
+                slug_candidate = f"{base_slug}-{counter}"
+                counter += 1
+            return slug_candidate
+
+        def get_hsn_code_for_cat(cat_key: str) -> str:
+            cat_key_lower = cat_key.lower()
+            if "earbud" in cat_key_lower or "neckband" in cat_key_lower:
+                return "8518"
+            elif "smartwatch" in cat_key_lower or "watch" in cat_key_lower:
+                return "8517"
+            elif "cable" in cat_key_lower:
+                return "8544"
+            elif "charger" in cat_key_lower:
+                return "8504"
+            return "8518"
+
         inserted_products = []
         for p_info in products_data:
             cat_obj = cat_map.get(p_info["cat_key"])
+            p_slug = generate_unique_product_slug(p_info["title"], db)
+            p_hsn = get_hsn_code_for_cat(p_info["cat_key"])
             p_model = models.Product(
                 title=p_info["title"],
                 brand=p_info["brand"],
@@ -371,7 +396,8 @@ def seed_db():
                 units_sold_7d=p_info["units_sold_7d"],
                 is_deal=p_info["is_deal"],
                 deal_end_time=p_info["deal_end_time"],
-                hsn_code="8518"
+                slug=p_slug,
+                hsn_code=p_hsn
             )
             db.add(p_model)
             db.commit()

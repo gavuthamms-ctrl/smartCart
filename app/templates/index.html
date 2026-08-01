@@ -1,181 +1,136 @@
 {% extends "base.html" %}
 
-{% block title %}Smart Cart | Spatial Glassmorphism Electronic Store{% endblock %}
-
-{% block extra_css %}
-<style>
-  /* Local styling overrides for sections */
-  .reveal-section {
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1), transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .reveal-section.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-</style>
-{% endblock %}
+{% block title %}Smart Cart | Discover Curated Tech Goods{% endblock %}
 
 {% block content %}
-<div class="doom-scroll-container">
+<div class="space-y-12">
   
-  <!-- 1. HERO CAROUSEL -->
-  <section id="hero" class="glass-section reveal-section">
-    <div class="hero-carousel-viewport">
-      <div id="hero-slides-container">
-        <!-- Rendered dynamically by homepage.js -->
-        <div style="text-align: center; padding: 100px 0; color: var(--text-secondary);">Loading flagship deals...</div>
+  <!-- Hero Editorial Board -->
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Left Column: Large Editorial pick card -->
+    <div class="lg:col-span-2 relative bg-surface rounded-canvas overflow-hidden min-h-[380px] p-8 flex flex-col justify-end text-white border border-gray-100 shadow-sm" style="background-image: linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0.1)), url('https://images.unsplash.com/photo-1546868871-7041f2a55e12?q=80&w=1000&auto=format&fit=crop'); background-size: cover; background-position: center;">
+      <div class="absolute top-8 left-8 bg-on-surface text-white text-[10px] font-bold tracking-widest px-3 py-1 rounded-pill uppercase">
+        Editorial Pick
       </div>
-      <button class="carousel-control prev" onclick="scrollHero(-1)">&larr;</button>
-      <button class="carousel-control next" onclick="scrollHero(1)">&rarr;</button>
+      <div class="max-w-md">
+        <h2 class="text-3xl md:text-5xl font-black tracking-tight leading-none mb-4">Spatial Audio.<br>Redefined.</h2>
+        <p class="text-white/80 text-sm md:text-base mb-6">Discover the new SonicSound lineup with premium active noise cancellation and smart transparency.</p>
+        <a href="/products" class="inline-flex items-center gap-2 bg-primary text-white font-bold px-6 py-3 rounded-pill hover:bg-primary/95 transition-all text-sm shadow-md hover:shadow-lg">
+          <span>Shop Collection</span>
+          <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Right Column: Stacked promo blocks -->
+    <div class="flex flex-col gap-6">
+      <div class="flex-1 bg-secondary rounded-canvas p-6 flex flex-col justify-between border border-white/20 shadow-sm text-on-surface">
+        <div>
+          <span class="bg-white/40 text-on-surface text-[10px] font-bold px-2 py-0.5 rounded-pill uppercase tracking-wider">New Arrival</span>
+          <h3 class="text-2xl font-black tracking-tight mt-2">Muted Mustard Gear</h3>
+          <p class="text-xs text-on-surface-variant/80 mt-1">Get up to 25% off during launch week.</p>
+        </div>
+        <a href="/products" class="text-xs font-bold underline flex items-center gap-1 mt-4">
+          <span>Explore Now</span>
+          <span class="material-symbols-outlined text-xs">arrow_forward</span>
+        </a>
+      </div>
+
+      <div class="flex-1 bg-surface-container-lowest border border-gray-100 rounded-canvas p-6 flex flex-col justify-between shadow-sm">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="bg-primary/10 text-primary text-[10px] font-bold px-2 py-0.5 rounded-pill uppercase tracking-wider">Trending</span>
+            <!-- Avatar overlap stack -->
+            <div class="flex -space-x-2 overflow-hidden">
+              <img class="inline-block h-5 w-5 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1491528323818-fdd1faba62cc?w=100" alt="">
+              <img class="inline-block h-5 w-5 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1550525811-e5869dd03032?w=100" alt="">
+              <img class="inline-block h-5 w-5 rounded-full ring-2 ring-white" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100" alt="">
+            </div>
+            <span class="text-[10px] text-on-surface-variant font-bold">+12k bought</span>
+          </div>
+          <h3 class="text-xl font-bold tracking-tight mt-2">Smartwatches</h3>
+          <p class="text-xs text-on-surface-variant mt-1">Stay active, track fitness levels.</p>
+        </div>
+        <a href="/products" class="text-xs font-bold text-primary flex items-center gap-1 mt-4">
+          <span>Browse Smartwatches</span>
+          <span class="material-symbols-outlined text-xs">arrow_forward</span>
+        </a>
+      </div>
     </div>
   </section>
 
-  <!-- 2. CATEGORY RAIL -->
-  <section id="category-rail" class="glass-section reveal-section">
-    <div class="rail-header">
-      <h2>Explore Categories</h2>
-    </div>
-    <div class="category-chips-rail custom-scrollbar" id="category-chips-container">
-      <!-- Renders level 1 category chips dynamically -->
+  <!-- Category Filter Pills -->
+  <section class="border-t border-b border-gray-100 py-4">
+    <h3 class="text-xs font-bold text-on-surface-variant/80 uppercase tracking-widest mb-3">Browse by Category</h3>
+    <div class="flex flex-wrap gap-2" id="category-chips-container">
+      <!-- Loaded dynamically -->
     </div>
   </section>
 
-  <!-- 3. DEAL OF THE DAY -->
-  <section id="deal-of-the-day" class="glass-section reveal-section">
-    <div class="rail-header">
-      <div style="display: flex; align-items: center; gap: 15px;">
-        <h2>Deals of the Day</h2>
-        <span class="deal-countdown-badge chip" style="background: rgba(232, 148, 12, 0.1); color: var(--accent-primary); font-weight: bold; font-family: var(--font-price);">
-          Ends in: <span id="global-deal-timer">00:00:00</span>
+  <!-- Deals of the Day (Grid Rail) -->
+  <section class="space-y-4">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <h2 class="text-xl font-extrabold tracking-tight">Deals of the Day</h2>
+        <span class="bg-error/10 text-error text-[10px] font-bold px-2 py-0.5 rounded-pill flex items-center gap-1">
+          <span class="material-symbols-outlined text-xs">schedule</span>
+          <span>Ends in: <span id="global-deal-timer">00:00:00</span></span>
         </span>
       </div>
-      <div class="rail-controls">
-        <button class="rail-btn" onclick="scrollRail('deal-cards', -1)">&larr;</button>
-        <button class="rail-btn" onclick="scrollRail('deal-cards', 1)">&rarr;</button>
+      <div class="flex gap-2">
+        <button class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 text-sm" onclick="scrollRail('deal-cards', -1)">&larr;</button>
+        <button class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 text-sm" onclick="scrollRail('deal-cards', 1)">&rarr;</button>
       </div>
     </div>
-    <div class="cards-rail custom-scrollbar" id="deal-cards">
-      <!-- Renders Deal Cards dynamically -->
+    <div class="flex gap-6 overflow-x-auto pb-4 scroll-smooth snap-x snap-mandatory custom-scrollbar" id="deal-cards">
+      <!-- Renders deal cards dynamically -->
     </div>
   </section>
 
-  <!-- 4. TRENDING NOW -->
-  <section id="trending-now" class="glass-section reveal-section">
-    <div class="rail-header">
-      <h2>Trending Now</h2>
-      <div class="rail-controls">
-        <button class="rail-btn" onclick="scrollRail('trending-cards', -1)">&larr;</button>
-        <button class="rail-btn" onclick="scrollRail('trending-cards', 1)">&rarr;</button>
+  <!-- Trending Rail -->
+  <section class="space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl font-extrabold tracking-tight">Trending Now</h2>
+      <div class="flex gap-2">
+        <button class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 text-sm" onclick="scrollRail('trending-cards', -1)">&larr;</button>
+        <button class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 text-sm" onclick="scrollRail('trending-cards', 1)">&rarr;</button>
       </div>
     </div>
-    <div class="cards-rail custom-scrollbar" id="trending-cards">
-      <!-- Renders Trending Cards dynamically -->
+    <div class="flex gap-6 overflow-x-auto pb-4 scroll-smooth snap-x snap-mandatory custom-scrollbar" id="trending-cards">
+      <!-- Renders trending cards dynamically -->
     </div>
   </section>
 
-  <!-- 5. FEATURE BANNER -->
-  <section id="feature-banner" class="glass-section reveal-section">
-    <!-- Renders dynamically -->
-  </section>
-
-  <!-- PERSONALIZED RECOMMENDATIONS -->
-  <section id="personalized-recs" class="glass-section reveal-section" style="display: none;">
-    <div class="rail-header">
-      <h2>Recently Viewed</h2>
-      <div class="rail-controls">
-        <button class="rail-btn" onclick="scrollRail('recently-viewed-cards', -1)">&larr;</button>
-        <button class="rail-btn" onclick="scrollRail('recently-viewed-cards', 1)">&rarr;</button>
-      </div>
+  <!-- Dynamic recommendations slot -->
+  <section id="personalized-recs" class="space-y-6" style="display: none;">
+    <div class="space-y-4">
+      <h2 class="text-xl font-extrabold tracking-tight">Recently Viewed</h2>
+      <div class="flex gap-6 overflow-x-auto pb-4 scroll-smooth snap-x snap-mandatory custom-scrollbar" id="recently-viewed-cards"></div>
     </div>
-    <div class="cards-rail custom-scrollbar" id="recently-viewed-cards" style="margin-bottom: 30px;">
-      <!-- Renders recently viewed products dynamically -->
-    </div>
-
-    <div class="rail-header">
-      <h2>Recommended For You</h2>
-      <div class="rail-controls">
-        <button class="rail-btn" onclick="scrollRail('recommended-cards', -1)">&larr;</button>
-        <button class="rail-btn" onclick="scrollRail('recommended-cards', 1)">&rarr;</button>
-      </div>
-    </div>
-    <div class="cards-rail custom-scrollbar" id="recommended-cards">
-      <!-- Renders category-based suggestions dynamically -->
+    <div class="space-y-4">
+      <h2 class="text-xl font-extrabold tracking-tight">Recommended For You</h2>
+      <div class="flex gap-6 overflow-x-auto pb-4 scroll-smooth snap-x snap-mandatory custom-scrollbar" id="recommended-cards"></div>
     </div>
   </section>
 
-  <!-- 6. TOP PICKS FOR YOU -->
-  <section id="top-picks" class="glass-section reveal-section">
-    <div class="rail-header">
-      <h2>Top Picks For You</h2>
-    </div>
-    <div class="picks-grid" id="picks-grid-container">
-      <!-- Renders responsive cards grid dynamically -->
+  <!-- Top Picks Grid -->
+  <section class="space-y-4">
+    <h2 class="text-xl font-extrabold tracking-tight">Top Picks For You</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="picks-grid-container">
+      <!-- Renders product cards grid dynamically -->
     </div>
   </section>
 
-  <!-- 7. TRUST / SOCIAL PROOF -->
-  <section id="trust-reviews" class="glass-section reveal-section">
-    <div class="rail-header">
-      <h2>What Customers Say</h2>
-      <div class="rail-controls">
-        <button class="rail-btn" onclick="scrollRail('reviews-cards', -1)">&larr;</button>
-        <button class="rail-btn" onclick="scrollRail('reviews-cards', 1)">&rarr;</button>
-      </div>
+  <!-- Newsletter signup card -->
+  <section class="bg-surface border border-gray-100 rounded-canvas p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
+    <div class="max-w-md">
+      <h3 class="text-2xl font-black tracking-tight text-on-surface">Subscribe to Soundbytes</h3>
+      <p class="text-sm text-on-surface-variant mt-2">Get priority access to limited edition dropships, flash sales, and early pricing updates.</p>
     </div>
-    <div class="cards-rail custom-scrollbar" id="reviews-cards">
-      <!-- Renders reviews dynamically -->
-    </div>
-  </section>
-
-  <!-- 8. TRUST BADGES STRIP -->
-  <section id="trust-badges" class="glass-section reveal-section">
-    <div class="trust-strip-container glass-panel">
-      <div class="trust-badge-item">
-        <span class="badge-icon">🛡️</span>
-        <div class="badge-text">
-          <h5>Genuine Products</h5>
-          <p>100% brand warranty</p>
-        </div>
-      </div>
-      <div class="trust-badge-item">
-        <span class="badge-icon">🔒</span>
-        <div class="badge-text">
-          <h5>Secure Payments</h5>
-          <p>PCI-DSS compliant</p>
-        </div>
-      </div>
-      <div class="trust-badge-item">
-        <span class="badge-icon">🔄</span>
-        <div class="badge-text">
-          <h5>Easy Returns</h5>
-          <p>7-day replacement policy</p>
-        </div>
-      </div>
-      <div class="trust-badge-item">
-        <span class="badge-icon">💵</span>
-        <div class="badge-text">
-          <h5>Cash on Delivery</h5>
-          <p>Pay at your doorstep</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 9. NEWSLETTER / APP BANNER -->
-  <section id="newsletter" class="glass-section reveal-section">
-    <div class="newsletter-card glass-panel">
-      <h3>Subscribe to Soundbytes</h3>
-      <p>Get priority access to limited edition dropships, flash sales, and early pricing updates.</p>
-      <form id="newsletter-form" onsubmit="handleSubscribe(event)">
-        <div class="newsletter-input-group">
-          <input type="email" id="subscriber-email" placeholder="Enter your email address" required>
-          <button type="submit" class="btn-cta">Join Now</button>
-        </div>
-        <p id="subscription-status" style="margin-top: 15px; font-size: 0.9rem; font-weight: bold;"></p>
-      </form>
-    </div>
+    <form id="newsletter-form" onsubmit="handleSubscribe(event)" class="w-full md:w-auto flex flex-col sm:flex-row gap-3">
+      <input type="email" id="subscriber-email" placeholder="Enter email address" required class="px-4 py-3 border border-gray-200 rounded-pill text-sm focus:outline-none focus:border-primary w-full md:w-[280px]">
+      <button type="submit" class="bg-primary text-white px-6 py-3 rounded-pill font-bold hover:bg-primary/95 transition-all text-sm shadow-md">Join Now</button>
+    </form>
   </section>
 
 </div>

@@ -78,6 +78,7 @@ def get_homepage_recommendations(
                 image_url, _ = get_product_image_and_stock(p)
                 recently_viewed.append({
                     "id": p.id,
+                    "slug": p.slug,
                     "title": p.title,
                     "selling_price": p.selling_price,
                     "discount_percent": p.discount_percent,
@@ -85,11 +86,12 @@ def get_homepage_recommendations(
                 })
 
     if not recently_viewed:
-        new_arrivals = db.query(models.Product).filter(models.Product.active == True).order_by(models.Product.created_at.desc()).limit(4).all()
+        new_arrivals = db.query(models.Product).filter(models.Product.active == True).join(models.ProductVariant).filter(models.ProductVariant.stock_qty > 0).distinct().order_by(models.Product.created_at.desc()).limit(4).all()
         for p in new_arrivals:
             image_url, _ = get_product_image_and_stock(p)
             recently_viewed.append({
                 "id": p.id,
+                "slug": p.slug,
                 "title": p.title,
                 "selling_price": p.selling_price,
                 "discount_percent": p.discount_percent,
@@ -107,12 +109,13 @@ def get_homepage_recommendations(
                 models.Product.active == True,
                 models.Product.category_id.in_(list(category_ids)),
                 ~models.Product.id.in_(viewed_product_ids)
-            ).order_by(models.Product.rating_avg.desc()).limit(4).all()
+            ).join(models.ProductVariant).filter(models.ProductVariant.stock_qty > 0).distinct().order_by(models.Product.rating_avg.desc()).limit(4).all()
             
             for p in similar_products:
                 image_url, _ = get_product_image_and_stock(p)
                 recommended.append({
                     "id": p.id,
+                    "slug": p.slug,
                     "title": p.title,
                     "selling_price": p.selling_price,
                     "discount_percent": p.discount_percent,
@@ -120,11 +123,12 @@ def get_homepage_recommendations(
                 })
 
     if not recommended:
-        top_sellers = db.query(models.Product).filter(models.Product.active == True).order_by(models.Product.units_sold_7d.desc()).limit(4).all()
+        top_sellers = db.query(models.Product).filter(models.Product.active == True).join(models.ProductVariant).filter(models.ProductVariant.stock_qty > 0).distinct().order_by(models.Product.units_sold_7d.desc()).limit(4).all()
         for p in top_sellers:
             image_url, _ = get_product_image_and_stock(p)
             recommended.append({
                 "id": p.id,
+                "slug": p.slug,
                 "title": p.title,
                 "selling_price": p.selling_price,
                 "discount_percent": p.discount_percent,

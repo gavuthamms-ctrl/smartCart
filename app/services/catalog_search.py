@@ -5,7 +5,7 @@ from .. import models
 from .recommendation import build_product_card
 
 def get_base_search_query(db: Session, include_out_of_stock: bool = False):
-    query = db.query(models.Product)
+    query = db.query(models.Product).filter(models.Product.active == True)
     if not include_out_of_stock:
         query = query.join(models.ProductVariant).filter(models.ProductVariant.stock_qty > 0).distinct()
     return query
@@ -209,7 +209,7 @@ def get_suggestions(db: Session, q: str):
                     first_img = urls[0]
             except Exception:
                 pass
-        slug = p.title.lower().replace(" ", "-").replace("/", "-")
+        slug = p.slug or p.title.lower().replace(" ", "-").replace("/", "-")
         product_suggestions.append({
             "id": p.id,
             "title": p.title,

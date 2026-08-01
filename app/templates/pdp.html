@@ -2,165 +2,143 @@
 
 {% block title %}Smart Cart | Product Details{% endblock %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="/static/css/pages/pdp.css">
-{% endblock %}
-
 {% block content %}
-<div class="pdp-layout" id="pdp-container" style="display: none;">
-  <!-- Left Column: Gallery & Details -->
-  <div class="pdp-left-col">
-    <!-- Gallery -->
-    <section class="pdp-gallery glass-panel">
-      <div class="main-image-container" id="pdp-main-img-wrapper" onmousemove="zoomMainImage(event)" onmouseleave="resetZoomImage()">
-        <img id="pdp-main-img" src="/static/images/placeholder.jpg" alt="Product Image">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8" id="pdp-container" style="display: none;">
+  <!-- Left Column: Product gallery and details tabs -->
+  <div class="lg:col-span-2 space-y-6">
+    <!-- Image Gallery -->
+    <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm flex flex-col items-center">
+      <div class="w-full max-w-lg aspect-square overflow-hidden rounded-component border border-gray-100 relative group cursor-zoom-in" id="pdp-main-img-wrapper" onmousemove="zoomMainImage(event)" onmouseleave="resetZoomImage()">
+        <img id="pdp-main-img" src="/static/images/placeholder.jpg" alt="Product Image" class="w-full h-full object-contain transition-transform duration-200">
       </div>
-      <div class="thumbnail-strip" id="pdp-thumbnails">
+      <!-- Thumbnail strips -->
+      <div class="flex gap-3 mt-6 justify-center flex-wrap" id="pdp-thumbnails">
         <!-- Rendered dynamically -->
       </div>
-    </section>
+    </div>
 
-    <!-- Details Tab Content -->
-    <section class="pdp-tabs glass-panel" style="margin-top: 25px;">
-      <nav class="pdp-tabs-nav">
-        <button class="tab-nav-btn active" onclick="switchTab('description')">Description</button>
-        <button class="tab-nav-btn" onclick="switchTab('specs')">Specifications</button>
-        <button class="tab-nav-btn" onclick="switchTab('reviews')">Reviews</button>
+    <!-- Product Description / Specs / Reviews Tabs -->
+    <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm">
+      <nav class="flex gap-4 border-b border-gray-100 pb-3 mb-4">
+        <button class="tab-nav-btn pb-2 text-sm font-bold border-b-2 border-primary text-primary" onclick="switchTab('description')">Description</button>
+        <button class="tab-nav-btn pb-2 text-sm font-bold text-gray-500 hover:text-gray-900" onclick="switchTab('specs')">Specifications</button>
+        <button class="tab-nav-btn pb-2 text-sm font-bold text-gray-500 hover:text-gray-900" onclick="switchTab('reviews')">Reviews</button>
       </nav>
-      <div class="tab-content" id="tab-content-area" style="padding-top: 15px;">
-        <!-- Swapped client side -->
+      <div class="text-sm text-on-surface-variant leading-relaxed" id="tab-content-area">
+        <!-- Swapped dynamically -->
       </div>
-    </section>
+    </div>
   </div>
 
-  <!-- Right Column: Sticky Buybox -->
-  <aside class="pdp-buybox glass-panel" id="pdp-buybox-panel">
-    <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--accent-primary); font-weight: bold; margin-bottom: 5px;" id="pdp-brand">
-      Brand
-    </div>
-    <h1 style="margin: 0 0 10px 0; font-family: var(--font-heading); font-size: 1.8rem; line-height: 1.2;" id="pdp-title">
-      Product Title
-    </h1>
-    
-    <div class="rating-row" style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
-      <span style="color: var(--rating-gold); font-size: 1.1rem;" id="pdp-stars">★★★★★</span>
-      <span style="font-size: 0.85rem; color: var(--text-secondary);" id="pdp-reviews-count">(0 Reviews)</span>
-    </div>
-
-    <div class="price-row" style="display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px;">
-      <span class="price-selling" style="font-size: 1.8rem; font-weight: bold; color: var(--text-primary);" id="pdp-selling-price">₹0</span>
-      <span class="price-mrp" style="font-size: 1.2rem; color: var(--text-secondary); text-decoration: line-through;" id="pdp-mrp">₹0</span>
-      <span class="discount-badge" id="pdp-discount">0% OFF</span>
-    </div>
-
-    <!-- Flash Sale Countdown Block -->
-    <div id="pdp-flash-sale-block" style="display: none; margin-bottom: 20px; padding: 12px; background: rgba(186, 26, 26, 0.1); border: 1px solid var(--error); border-radius: 8px;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-weight: bold; color: var(--error); font-size: 0.90rem; display: flex; align-items: center; gap: 4px;">
-          <span class="material-symbols-outlined" style="font-size: 1.1rem;">bolt</span> FLASH DEAL
-        </span>
-        <span id="pdp-flash-timer" style="font-family: monospace; font-weight: bold; color: var(--error); font-size: 0.90rem;">00:00:00</span>
-      </div>
-      <div id="pdp-flash-stock-warning" style="font-size: 0.8rem; margin-top: 4px; color: var(--text-secondary);">Only 0 items left at this price!</div>
-    </div>
-
-    <!-- EMI / Pay Later Pricing Info -->
-    <div id="pdp-emi-info" style="margin-bottom: 20px; font-size: 0.85rem; color: var(--accent-primary); display: none; align-items: center; gap: 6px;">
-      <span class="material-symbols-outlined" style="font-size: 1.1rem; vertical-align: middle;">credit_card</span>
-      <span>Or pay EMI starting from <strong id="pdp-emi-value">₹0/month</strong></span>
-    </div>
-
-    <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px;" id="pdp-short-desc">
-      Short Description
-    </p>
-
-    <!-- Variant Swatches -->
-    <div class="variant-selector" style="margin-bottom: 20px;">
-      <h4 style="margin: 0 0 8px 0; font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary);">Color</h4>
-      <div class="color-swatches" id="pdp-swatches">
-        <!-- Rendered dynamically -->
-      </div>
-    </div>
-
-    <!-- Pincode estimate -->
-    <div class="pincode-check" style="margin-bottom: 25px; display: flex; flex-direction: column; gap: 8px;">
-      <h4 style="margin: 0; font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary);">Delivery Estimate</h4>
-      <div style="display: flex; gap: 8px;">
-        <input type="text" id="pdp-pincode-input" placeholder="Enter Pincode" maxlength="6" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); color: var(--text-primary); padding: 8px 12px; border-radius: 8px; font-family: var(--font-body); font-size: 0.9rem; width: 100%;">
-        <button class="btn-cta" onclick="checkDeliveryEstimate()" style="min-height: 38px; padding: 6px 16px;">Check</button>
-      </div>
-      <div id="pdp-delivery-estimate-result" style="font-size: 0.85rem; font-weight: 500; margin-top: 4px;"></div>
-    </div>
-
-    <!-- Stock and Cta buttons block -->
-    <div class="buybox-actions" style="display: flex; flex-direction: column; gap: 12px;">
-      <div id="pdp-stock-status" style="font-weight: bold; font-size: 0.9rem;">
-        In Stock
+  <!-- Right Column: Sticky buy box panel -->
+  <aside class="space-y-6 lg:h-fit lg:sticky lg:top-6">
+    <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm flex flex-col gap-4">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-primary" id="pdp-brand">Brand</span>
+        <h1 class="text-2xl font-black tracking-tight leading-tight mt-1" id="pdp-title">Product Title</h1>
       </div>
 
-      <!-- Action buttons wrapper -->
-      <div id="pdp-action-buttons" style="display: flex; gap: 10px; width: 100%;">
-        <button class="btn-cta" style="flex: 1;" onclick="handleAddToCartClick()">Add to Cart</button>
-        <button class="btn-cta btn-buy-now" style="flex: 1; background: var(--text-primary); color: var(--bg-base-start);" onclick="handleBuyNowClick()">Buy Now</button>
+      <!-- Rating overview -->
+      <div class="flex items-center gap-2 text-sm">
+        <span class="text-secondary" id="pdp-stars">★★★★★</span>
+        <span class="text-xs text-on-surface-variant" id="pdp-reviews-count">(0 Reviews)</span>
       </div>
 
-      <!-- Wishlist toggle -->
-      <button class="wishlist-toggle" onclick="handlePdpWishlistClick()" id="pdp-wishlist-btn" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); color: var(--text-primary); padding: 10px; border-radius: 8px; font-family: var(--font-body); font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: background 150ms ease;">
-        <span id="pdp-wishlist-heart">♡</span> Add to Wishlist
-      </button>
+      <!-- Pricing Block -->
+      <div class="flex items-baseline gap-3">
+        <span class="text-3xl font-black text-on-surface" id="pdp-selling-price">₹0</span>
+        <span class="text-sm text-on-surface-variant line-through" id="pdp-mrp">₹0</span>
+        <span class="bg-primary/10 text-primary text-xs font-bold px-2 py-0.5 rounded-badge" id="pdp-discount">0% OFF</span>
+      </div>
 
-      <!-- Notify Me box (hidden by default) -->
-      <div id="pdp-notify-me-box" style="display: none; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 15px;">
-        <h4 style="margin: 0 0 6px 0; font-size: 0.85rem; color: var(--accent-primary);">Get Notified When Back In Stock</h4>
-        <div style="display: flex; gap: 8px;">
-          <input type="email" id="pdp-notify-email" placeholder="Enter your email" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); color: var(--text-primary); padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; width: 100%;">
-          <button class="btn-cta" onclick="submitNotifyMe()" style="min-height: 38px; padding: 6px 12px; font-size: 0.85rem;">Notify</button>
+      <!-- Flash Deal timer block -->
+      <div id="pdp-flash-sale-block" class="border border-error bg-error/5 rounded-component p-4 flex flex-col gap-2" style="display: none;">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-bold text-error flex items-center gap-1">
+            <span class="material-symbols-outlined text-sm">bolt</span> FLASH SALE
+          </span>
+          <span id="pdp-flash-timer" class="font-mono text-sm font-bold text-error">00:00:00</span>
         </div>
-        <div id="pdp-notify-status" style="font-size: 0.8rem; margin-top: 5px; font-weight: 500;"></div>
+        <div id="pdp-flash-stock-warning" class="text-xs text-error/80">Only a few items left at this price!</div>
+      </div>
+
+      <!-- Description overview -->
+      <p class="text-xs text-on-surface-variant leading-relaxed" id="pdp-short-desc">Short description of the product and its features.</p>
+
+      <!-- Color swatches -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Color</h4>
+        <div class="flex gap-2" id="pdp-swatches">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Pincode verification widget -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Delivery Estimate</h4>
+        <div class="flex gap-2">
+          <input type="text" id="pdp-pincode-input" placeholder="Enter Pincode" maxlength="6" class="px-4 py-2.5 border border-gray-200 rounded-component text-sm focus:outline-none focus:border-primary flex-1">
+          <button class="bg-primary text-white px-5 py-2.5 rounded-pill font-bold hover:bg-primary/95 text-xs transition-all" onclick="checkDeliveryEstimate()">Check</button>
+        </div>
+        <div id="pdp-delivery-estimate-result" class="text-xs font-bold text-primary mt-1"></div>
+      </div>
+
+      <div class="border-t border-gray-100 pt-4 flex flex-col gap-3">
+        <div id="pdp-stock-status" class="text-xs font-bold text-primary">In Stock</div>
+        <div id="pdp-action-buttons" class="flex gap-2 w-full">
+          <button class="flex-1 bg-primary text-white py-3 rounded-pill font-bold hover:bg-primary/95 transition-all text-xs" onclick="handleAddToCartClick()">Add to Cart</button>
+          <button class="flex-1 bg-surface border border-gray-200 text-on-surface py-3 rounded-pill font-bold hover:bg-gray-100 transition-all text-xs" onclick="handleBuyNowClick()">Buy Now</button>
+        </div>
+        <button class="w-full flex items-center justify-center gap-2 border border-gray-200 py-3 rounded-pill font-bold text-xs hover:bg-gray-50 transition-all" onclick="handlePdpWishlistClick()" id="pdp-wishlist-btn">
+          <span id="pdp-wishlist-heart">♡</span> Add to Wishlist
+        </button>
+      </div>
+
+      <!-- Notify box when sold out -->
+      <div id="pdp-notify-me-box" class="border-t border-gray-100 pt-4" style="display: none;">
+        <h4 class="text-xs font-bold text-primary mb-2">Back in Stock Notification</h4>
+        <div class="flex gap-2">
+          <input type="email" id="pdp-notify-email" placeholder="Enter your email" class="px-4 py-2 border border-gray-200 rounded-component text-xs focus:outline-none focus:border-primary flex-1">
+          <button class="bg-primary text-white px-4 py-2 rounded-pill font-bold text-xs hover:bg-primary/95" onclick="submitNotifyMe()">Notify</button>
+        </div>
+        <div id="pdp-notify-status" class="text-[10px] font-bold text-primary mt-1"></div>
       </div>
     </div>
   </aside>
 </div>
 
-<!-- Frequently Bought Together section -->
-<section class="pdp-related glass-panel" style="margin-top: 40px; padding: 30px; display: none;" id="pdp-bundle-section">
-  <h2 style="font-family: var(--font-heading); margin-bottom: 20px;">Frequently Bought Together</h2>
-  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px;" id="pdp-bundle-container">
+<!-- Frequently bought bundle pick -->
+<section class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm mt-8" style="display: none;" id="pdp-bundle-section">
+  <h2 class="text-lg font-extrabold tracking-tight mb-4">Frequently Bought Together</h2>
+  <div class="flex flex-wrap items-center gap-6" id="pdp-bundle-container">
     <!-- Rendered dynamically -->
   </div>
 </section>
 
-<!-- Product Q&A section -->
-<section class="pdp-related glass-panel" style="margin-top: 40px; padding: 30px;" id="pdp-qa-section">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px;">
-    <h2 style="font-family: var(--font-heading); margin: 0;">Product Q&A</h2>
-    <button class="btn-cta" onclick="openAskQuestionModal()" style="min-height: 35px; padding: 6px 14px; font-size: 0.85rem;">Ask a Question</button>
+<!-- Q&A block -->
+<section class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm mt-8" id="pdp-qa-section">
+  <div class="flex justify-between items-center pb-4 border-b border-gray-100 mb-4">
+    <h2 class="text-lg font-extrabold tracking-tight">Product Q&A</h2>
+    <button class="bg-primary text-white px-4 py-2 rounded-pill font-bold text-xs hover:bg-primary/95" onclick="toggleAskBox(true)">Ask a Question</button>
   </div>
   
-  <!-- Ask modal/box -->
-  <div id="pdp-ask-box" style="display: none; margin-bottom: 25px; padding: 20px; background: var(--glass-surface-alt); border-radius: var(--radius-card); border: 1px solid var(--glass-border);">
-    <h4 style="margin: 0 0 10px 0;">Ask a Question</h4>
-    <textarea id="pdp-question-text" placeholder="Type your question here..." rows="3" style="width: 100%; background: var(--glass-surface); border: 1px solid var(--glass-border); color: var(--text-primary); border-radius: 8px; padding: 10px; font-family: var(--font-body); font-size: 0.9rem; outline: none; box-sizing: border-box;"></textarea>
-    <div style="display: flex; gap: 10px; margin-top: 10px; justify-content: flex-end;">
-      <button class="btn-cta" style="background: var(--text-muted); min-height: 35px; padding: 6px 14px; font-size: 0.85rem;" onclick="toggleAskBox(false)">Cancel</button>
-      <button class="btn-cta" style="min-height: 35px; padding: 6px 14px; font-size: 0.85rem;" onclick="submitQuestion()">Submit Question</button>
+  <div id="pdp-ask-box" class="bg-surface rounded-component p-4 border border-gray-100 mb-6" style="display: none;">
+    <h4 class="text-sm font-bold mb-2">Ask a Question</h4>
+    <textarea id="pdp-question-text" placeholder="Type your question here..." rows="3" class="w-full p-3 border border-gray-200 rounded-component text-sm focus:outline-none focus:border-primary"></textarea>
+    <div class="flex gap-2 justify-end mt-3">
+      <button class="px-4 py-2 rounded-pill border border-gray-200 font-bold text-xs hover:bg-gray-100" onclick="toggleAskBox(false)">Cancel</button>
+      <button class="bg-primary text-white px-4 py-2 rounded-pill font-bold text-xs hover:bg-primary/95" onclick="submitQuestion()">Submit</button>
     </div>
   </div>
 
-  <div id="pdp-qa-list" style="display: flex; flex-direction: column; gap: 20px;">
-    <!-- Q&A populated dynamically -->
-  </div>
+  <div id="pdp-qa-list" class="space-y-4"></div>
 </section>
 
-<!-- Related Products section -->
-<section class="pdp-related" style="margin-top: 40px; display: none;" id="pdp-related-section">
-  <h2 style="font-family: var(--font-heading); margin-bottom: 20px;">You May Also Like</h2>
-  <div style="position: relative;">
-    <button class="scroll-arrow arrow-left" onclick="scrollRail('pdp-related-rail', -1)">&larr;</button>
-    <button class="scroll-arrow arrow-right" onclick="scrollRail('pdp-related-rail', 1)">&rarr;</button>
-    <div class="scroll-rail" id="pdp-related-rail">
-      <!-- Related Product cards -->
-    </div>
+<!-- Related Products carousel -->
+<section class="space-y-4 mt-8" style="display: none;" id="pdp-related-section">
+  <h2 class="text-lg font-extrabold tracking-tight">You May Also Like</h2>
+  <div class="flex gap-6 overflow-x-auto pb-4 scroll-smooth snap-x snap-mandatory custom-scrollbar" id="pdp-related-rail">
+    <!-- Rendered dynamically -->
   </div>
 </section>
 {% endblock %}

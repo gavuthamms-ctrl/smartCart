@@ -1,5 +1,5 @@
 import datetime
-from sqlalchemy import Column, Integer, String, ForeignKey, Boolean, DateTime, Text, Enum, Float
+from sqlalchemy import Column, Integer, String, ForeignKey, Boolean, DateTime, Text, Enum, Float, UniqueConstraint
 from sqlalchemy.orm import relationship
 from .database import Base
 
@@ -93,6 +93,7 @@ class Product(Base):
     is_deal = Column(Boolean, default=False)
     deal_end_time = Column(DateTime, nullable=True)
     active = Column(Boolean, default=True)
+    slug = Column(String, unique=True, index=True, nullable=True)
     hsn_code = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
@@ -179,6 +180,9 @@ class Cart(Base):
 
 class CartItem(Base):
     __tablename__ = "cart_items"
+    __table_args__ = (
+        UniqueConstraint('cart_id', 'variant_id', name='uq_cart_variant'),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     cart_id = Column(Integer, ForeignKey("carts.id", ondelete="CASCADE"), nullable=False)
@@ -211,6 +215,7 @@ class Coupon(Base):
     usage_limit_total = Column(Integer, nullable=False)
     usage_limit_per_user = Column(Integer, default=1)
     times_used = Column(Integer, default=0)
+    active = Column(Boolean, default=True)
 
 class CouponRedemption(Base):
     __tablename__ = "coupon_redemptions"
@@ -240,6 +245,9 @@ class FlashSale(Base):
 
 class WishlistItem(Base):
     __tablename__ = "wishlist_items"
+    __table_args__ = (
+        UniqueConstraint('user_id', 'product_id', name='uq_user_product_wishlist'),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)

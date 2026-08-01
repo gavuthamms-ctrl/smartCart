@@ -31,19 +31,32 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 def get_or_create_session_id(request: Request, response: Response, db: Session = Depends(get_db)) -> str:
     session_token = request.cookies.get(SESSION_COOKIE_NAME)
     
+    # Check if we have a logged-in user via JWT
+    current_user_id = None
+    access_token = request.cookies.get(ACCESS_TOKEN_COOKIE_NAME)
+    if access_token:
+        try:
+            payload = jwt.decode(access_token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+            current_user_id = payload.get("user_id")
+        except Exception:
+            pass
+
     if session_token:
         # Verify if session exists and is not expired
         db_session = db.query(models.Session).filter(models.Session.session_token == session_token).first()
         if db_session and db_session.expires_at > datetime.datetime.utcnow():
+            if current_user_id and db_session.user_id != current_user_id:
+                db_session.user_id = current_user_id
+                db.commit()
             return session_token
 
-    # Generate new guest session
+    # Generate new session
     new_token = str(uuid.uuid4())
     expiry = datetime.datetime.utcnow() + datetime.timedelta(days=SESSION_EXPIRY_DAYS)
     
     db_session = models.Session(
         session_token=new_token,
-        user_id=None, # Null means guest
+        user_id=current_user_id,
         expires_at=expiry
     )
     db.add(db_session)

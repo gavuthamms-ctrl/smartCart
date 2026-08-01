@@ -20,12 +20,9 @@ def get_product_detail(
     pincode: Optional[str] = None,
     db: Session = Depends(get_db)
 ):
-    product = db.query(models.Product).filter(models.Product.title.like(slug.replace("-", " "))).first()
+    product = db.query(models.Product).filter(models.Product.slug == slug).first()
     if not product:
-        # Fallback search by slug directly
-        product = db.query(models.Product).filter(models.Product.title.like(f"%{slug}%")).first()
-        if not product:
-            raise HTTPException(status_code=404, detail="Product not found")
+        raise HTTPException(status_code=404, detail="Product not found")
 
     # Parse Specs JSON
     specs = []
@@ -84,7 +81,7 @@ def get_product_detail(
 
     # Product detail response payload
     # Create descriptive slug if missing
-    p_slug = product.title.lower().replace(" ", "-").replace("/", "-")
+    p_slug = product.slug or product.title.lower().replace(" ", "-").replace("/", "-")
     
     first_img = "/static/images/placeholder.jpg"
     if len(variants_list) > 0 and len(variants_list[0]["image_urls"]) > 0:
@@ -120,7 +117,7 @@ def get_product_reviews(
     page_size: int = Query(5, ge=1),
     db: Session = Depends(get_db)
 ):
-    product = db.query(models.Product).filter(models.Product.title.like(slug.replace("-", " "))).first()
+    product = db.query(models.Product).filter(models.Product.slug == slug).first()
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
 

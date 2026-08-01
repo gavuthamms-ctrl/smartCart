@@ -6,7 +6,7 @@ from .. import models, schemas
 
 # Helper to filter products that have at least one variant in stock
 def get_in_stock_products_query(db: Session):
-    return db.query(models.Product).join(models.ProductVariant).filter(models.ProductVariant.stock_qty > 0).distinct()
+    return db.query(models.Product).filter(models.Product.active == True).join(models.ProductVariant).filter(models.ProductVariant.stock_qty > 0).distinct()
 
 # Helper to construct ProductCard from Product model
 def build_product_card(product: models.Product, seconds_remaining: int = None, social_proof_label: str = None) -> schemas.ProductCard:
@@ -24,7 +24,7 @@ def build_product_card(product: models.Product, seconds_remaining: int = None, s
     is_in_stock = any(v.stock_qty > 0 for v in product.variants)
 
     # Slug helper
-    slug = product.title.lower().replace(" ", "-").replace("/", "-")
+    slug = product.slug or product.title.lower().replace(" ", "-").replace("/", "-")
 
     return schemas.ProductCard(
         id=product.id,
