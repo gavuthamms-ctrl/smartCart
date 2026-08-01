@@ -49,6 +49,15 @@ async function loadProductDetails(slug) {
     // Related Products Rail
     renderRelatedProducts(data.related_products);
 
+    // Module 2 additions: Record view, load bundle & Q&A
+    window.API.postJSON(`/api/recommendations/view?product_id=${data.id}`, {}).catch(() => {});
+    loadBundleRecommendations(data.id);
+    loadProductQA(data.id);
+
+    // Module 3 additions: EMI & Flash Sale Check
+    window.renderEMIInfo(data.selling_price);
+    window.checkPdpFlashSale(data.id);
+
   } catch (err) {
     console.error("Failed to load PDP detail:", err);
     document.getElementById("pdp-container").innerHTML = `
@@ -433,3 +442,284 @@ window.scrollRail = (id, direction) => {
     behavior: "smooth"
   });
 };
+
+// ==========================================
+// MODULE 2: PERSONALIZATION & Q&A CONTROLLER
+// ==========================================
+async function loadBundleRecommendations(pid) {
+  const section = document.getElementById("pdp-bundle-section");
+  const container = document.getElementById("pdp-bundle-container");
+  if (!section || !container) return;
+
+  try {
+    const data = await window.API.getJSON(`/api/recommendations/frequently-bought?product_id=${pid}`);
+    if (data && data.length > 0) {
+      section.style.display = "block";
+      
+      let html = `
+        <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+          <div style="text-align: center; width: 100px;">
+            <img src="${currentVariant.image_url || '/static/images/placeholder.jpg'}" style="width: 80px; height: 80px; object-fit: contain; border-radius: 8px;">
+            <div style="font-size: 0.75rem; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">This Item</div>
+            <div style="font-weight: bold; color: var(--accent-primary);">₹${currentVariant.price}</div>
+          </div>
+      `;
+
+      data.forEach((p, idx) => {
+        html += `
+          <div style="font-size: 1.5rem; font-weight: bold; color: var(--text-muted);">+</div>
+          <div style="text-align: center; width: 100px;">
+            <img src="${p.image_url}" style="width: 80px; height: 80px; object-fit: contain; border-radius: 8px;">
+            <div style="font-size: 0.75rem; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${p.title}</div>
+            <div style="font-weight: bold; color: var(--accent-primary);">₹${p.selling_price}</div>
+          </div>
+        `;
+      });
+
+      const totalBundlePrice = currentVariant.price + data.reduce((acc, p) => acc + p.selling_price, 0);
+
+      html += `
+          <div style="margin-left: 20px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="font-size: 0.9rem; font-weight: 500;">Total Price: <span style="font-size: 1.1rem; font-weight: bold; color: var(--accent-primary);">₹${totalBundlePrice}</span></div>
+            <button class="btn-cta" onclick="addBundleToCart(${pid}, ${JSON.stringify(data.map(p => p.id)).replace(/"/g, '&quot;')})" style="min-height: 36px; padding: 6px 16px; font-size: 0.85rem;">Add Bundle to Cart</button>
+          </div>
+        </div>
+      `;
+      container.innerHTML = html;
+    }
+  } catch (err) {
+    console.error("Failed to load bundle recommendations:", err);
+  }
+}
+
+window.addBundleToCart = async (mainId, extraIds) => {
+  try {
+    // Add main variant to cart
+    await window.API.postJSON("/api/cart", { product_id: mainId, variant_id: currentVariant.id, quantity: 1 });
+    // Add other items in bundle (will pick their default variants)
+    for (const extraId of extraIds) {
+      const extraProd = await window.API.getJSON(`/api/products/${extraId}`);
+      if (extraProd && extraProd.variants && extraProd.variants.length > 0) {
+        await window.API.postJSON("/api/cart", { product_id: extraId, variant_id: extraProd.variants[0].id, quantity: 1 });
+      }
+    }
+    // Refresh cart drawer
+    if (window.loadCartItems) window.loadCartItems();
+    if (window.toggleCartDrawer) window.toggleCartDrawer();
+  } catch (err) {
+    console.error("Bundle add to cart failed:", err);
+    alert("Could not add all bundle items to cart: " + err.message);
+  }
+};
+
+async function loadProductQA(pid) {
+  const container = document.getElementById("pdp-qa-list");
+  if (!container) return;
+
+  try {
+    const data = await window.API.getJSON(`/api/qa/product/${pid}`);
+    if (!data || data.length === 0) {
+      container.innerHTML = `<div style="text-align: center; color: var(--text-secondary); padding: 20px;">No questions asked yet. Be the first to ask!</div>`;
+      return;
+    }
+
+    container.innerHTML = data.map(q => {
+      const answersHtml = q.answers.map(a => `
+        <div style="margin-top: 10px; padding: 12px; background: var(--glass-surface); border-radius: 8px; border-left: 3px solid ${a.is_seller_answer ? 'var(--accent-secondary)' : 'var(--glass-border)'};">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              ${a.is_seller_answer ? '<span class="chip" style="background: rgba(244, 196, 48, 0.1); color: var(--text-primary); font-size: 0.7rem; font-weight: bold; margin-bottom: 4px; display: inline-block; text-transform: uppercase;">Seller Answer</span>' : ''}
+              <p style="margin: 0; font-size: 0.9rem; line-height: 1.4;">${a.answer_text}</p>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; font-size: 0.8rem; color: var(--text-muted);">
+              <span>by ${a.author_name}</span>
+              <span>•</span>
+              <button onclick="upvoteAnswer(${a.id}, this)" style="background: transparent; border: none; cursor: pointer; color: var(--accent-primary); display: flex; align-items: center; gap: 2px;">
+                👍 <span class="vote-count">${a.upvotes}</span>
+              </button>
+              <span>•</span>
+              <button onclick="flagQaItem('answer', ${a.id}, this)" style="background: transparent; border: none; cursor: pointer; color: var(--error);">Flag</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      return `
+        <div style="padding: 20px; background: var(--glass-surface-alt); border-radius: var(--radius-card); border: 1px solid var(--glass-border);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+            <div>
+              <h4 style="margin: 0; font-size: 1rem; font-family: var(--font-heading);">Q: ${q.question_text}</h4>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Asked by ${q.author_name} on ${q.created_at}</span>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button class="btn-cta" onclick="openAnswerBox(${q.id})" style="min-height: 30px; padding: 4px 10px; font-size: 0.75rem;">Answer</button>
+              <button class="btn-cta" onclick="flagQaItem('question', ${q.id}, this)" style="background: transparent; border: 1px solid var(--error); color: var(--error); min-height: 30px; padding: 4px 10px; font-size: 0.75rem;">Flag</button>
+            </div>
+          </div>
+          
+          <!-- Answer inputs -->
+          <div id="pdp-answer-box-${q.id}" style="display: none; margin: 15px 0; padding: 15px; background: var(--glass-surface); border-radius: 8px; border: 1px solid var(--glass-border);">
+            <textarea id="pdp-answer-text-${q.id}" placeholder="Type your answer here..." rows="2" style="width: 100%; background: var(--glass-surface-alt); border: 1px solid var(--glass-border); color: var(--text-primary); border-radius: 8px; padding: 8px; font-family: var(--font-body); font-size: 0.85rem; outline: none; box-sizing: border-box;"></textarea>
+            <div style="display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end;">
+              <button class="btn-cta" style="background: var(--text-muted); min-height: 30px; padding: 4px 10px; font-size: 0.75rem;" onclick="toggleAnswerBox(${q.id}, false)">Cancel</button>
+              <button class="btn-cta" style="min-height: 30px; padding: 4px 10px; font-size: 0.75rem;" onclick="submitAnswer(${q.id})">Post Answer</button>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+            ${answersHtml || '<div style="font-size: 0.85rem; color: var(--text-muted); font-style: italic;">No answers yet.</div>'}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+  } catch (err) {
+    console.error("Failed to load Q&A list:", err);
+  }
+}
+
+window.toggleAskBox = (visible) => {
+  const box = document.getElementById("pdp-ask-box");
+  if (box) box.style.display = visible ? "block" : "none";
+};
+
+window.openAskQuestionModal = () => {
+  window.toggleAskBox(true);
+  const text = document.getElementById("pdp-question-text");
+  if (text) {
+    text.value = "";
+    text.focus();
+  }
+};
+
+window.submitQuestion = async () => {
+  const text = document.getElementById("pdp-question-text");
+  if (!text || !text.value.trim()) return;
+
+  try {
+    await window.API.postJSON(`/api/qa/product/${currentProduct.id}/question`, { question_text: text.value });
+    window.toggleAskBox(false);
+    loadProductQA(currentProduct.id);
+  } catch (err) {
+    alert(err.message || "Failed to ask question. Ensure you are logged in.");
+  }
+};
+
+window.openAnswerBox = (qid) => {
+  const box = document.getElementById(`pdp-answer-box-${qid}`);
+  if (box) {
+    box.style.display = "block";
+    const text = document.getElementById(`pdp-answer-text-${qid}`);
+    if (text) {
+      text.value = "";
+      text.focus();
+    }
+  }
+};
+
+window.toggleAnswerBox = (qid, visible) => {
+  const box = document.getElementById(`pdp-answer-box-${qid}`);
+  if (box) box.style.display = visible ? "block" : "none";
+};
+
+window.submitAnswer = async (qid) => {
+  const text = document.getElementById(`pdp-answer-text-${qid}`);
+  if (!text || !text.value.trim()) return;
+
+  try {
+    await window.API.postJSON(`/api/qa/question/${qid}/answer`, { answer_text: text.value });
+    window.toggleAnswerBox(qid, false);
+    loadProductQA(currentProduct.id);
+  } catch (err) {
+    alert(err.message || "Failed to post answer. Ensure you are logged in.");
+  }
+};
+
+window.upvoteAnswer = async (aid, btn) => {
+  try {
+    const data = await window.API.postJSON(`/api/qa/answer/${aid}/upvote`, {});
+    const countSpan = btn.querySelector(".vote-count");
+    if (countSpan && data && data.upvotes !== undefined) {
+      countSpan.textContent = data.upvotes;
+    }
+  } catch (err) {
+    console.error("Upvote failed:", err);
+  }
+};
+
+window.flagQaItem = async (itemType, itemId, btn) => {
+  if (!confirm(`Are you sure you want to flag this ${itemType} as inappropriate?`)) return;
+  try {
+    await window.API.postJSON("/api/qa/flag", { item_type: itemType, item_id: itemId });
+    btn.disabled = true;
+    btn.textContent = "Flagged";
+    btn.style.color = "var(--text-muted)";
+  } catch (err) {
+    console.error("Flag item failed:", err);
+  }
+};
+
+let flashTimerInterval = null;
+
+window.renderEMIInfo = (price) => {
+  const emiInfo = document.getElementById("pdp-emi-info");
+  const emiValue = document.getElementById("pdp-emi-value");
+  if (!emiInfo || !emiValue) return;
+
+  if (price >= 1500) {
+    const emi = Math.round(price / 12 * 1.12);
+    emiValue.textContent = `₹${emi}/month`;
+    emiInfo.style.display = "flex";
+  } else {
+    emiInfo.style.display = "none";
+  }
+};
+
+window.checkPdpFlashSale = async (productId) => {
+  const block = document.getElementById("pdp-flash-sale-block");
+  const timer = document.getElementById("pdp-flash-timer");
+  const warning = document.getElementById("pdp-flash-stock-warning");
+  if (!block || !timer || !warning) return;
+
+  try {
+    const sales = await window.API.getJSON("/api/flash-sales/active");
+    const activeSale = sales.find(s => s.product_id === productId);
+
+    if (activeSale && activeSale.remaining_stock > 0) {
+      block.style.display = "block";
+      warning.textContent = `Only ${activeSale.remaining_stock} items left at this flash price!`;
+      
+      // Override selling price displayed
+      document.getElementById("pdp-selling-price").textContent = `₹${activeSale.flash_price}`;
+      
+      // Update EMI based on flash price
+      window.renderEMIInfo(activeSale.flash_price);
+
+      if (flashTimerInterval) clearInterval(flashTimerInterval);
+
+      const endTime = new Date(activeSale.expires_at).getTime();
+
+      flashTimerInterval = setInterval(() => {
+        const now = new Date().getTime();
+        const diff = endTime - now;
+
+        if (diff <= 0) {
+          clearInterval(flashTimerInterval);
+          block.style.display = "none";
+          window.location.reload();
+        } else {
+          const hours = Math.floor(diff / (1000 * 60 * 60));
+          const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+          const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+          timer.textContent = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+      }, 1000);
+    } else {
+      block.style.display = "none";
+    }
+  } catch (err) {
+    console.error("Failed to check flash sale:", err);
+  }
+};
+
+

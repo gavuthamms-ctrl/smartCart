@@ -65,5 +65,18 @@ app.include_router(checkout.router)
 app.include_router(orders.router)
 app.include_router(admin.router)
 
+from .routers import search, recommendations, qa, coupons, flash_sales, returns, tickets, fraud, reviews, admin_dashboard, jobs
+app.include_router(search.router)
+app.include_router(recommendations.router)
+app.include_router(qa.router)
+app.include_router(coupons.router)
+app.include_router(flash_sales.router)
+app.include_router(returns.router)
+app.include_router(tickets.router)
+app.include_router(fraud.router)
+app.include_router(reviews.router)
+app.include_router(admin_dashboard.router)
+app.include_router(jobs.router)
+
 # Mount pages rendering router last so it doesn't hijack API requests
 app.include_router(pages.router)

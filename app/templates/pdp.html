@@ -53,6 +53,23 @@
       <span class="discount-badge" id="pdp-discount">0% OFF</span>
     </div>
 
+    <!-- Flash Sale Countdown Block -->
+    <div id="pdp-flash-sale-block" style="display: none; margin-bottom: 20px; padding: 12px; background: rgba(186, 26, 26, 0.1); border: 1px solid var(--error); border-radius: 8px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-weight: bold; color: var(--error); font-size: 0.90rem; display: flex; align-items: center; gap: 4px;">
+          <span class="material-symbols-outlined" style="font-size: 1.1rem;">bolt</span> FLASH DEAL
+        </span>
+        <span id="pdp-flash-timer" style="font-family: monospace; font-weight: bold; color: var(--error); font-size: 0.90rem;">00:00:00</span>
+      </div>
+      <div id="pdp-flash-stock-warning" style="font-size: 0.8rem; margin-top: 4px; color: var(--text-secondary);">Only 0 items left at this price!</div>
+    </div>
+
+    <!-- EMI / Pay Later Pricing Info -->
+    <div id="pdp-emi-info" style="margin-bottom: 20px; font-size: 0.85rem; color: var(--accent-primary); display: none; align-items: center; gap: 6px;">
+      <span class="material-symbols-outlined" style="font-size: 1.1rem; vertical-align: middle;">credit_card</span>
+      <span>Or pay EMI starting from <strong id="pdp-emi-value">₹0/month</strong></span>
+    </div>
+
     <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px;" id="pdp-short-desc">
       Short Description
     </p>
@@ -104,6 +121,36 @@
     </div>
   </aside>
 </div>
+
+<!-- Frequently Bought Together section -->
+<section class="pdp-related glass-panel" style="margin-top: 40px; padding: 30px; display: none;" id="pdp-bundle-section">
+  <h2 style="font-family: var(--font-heading); margin-bottom: 20px;">Frequently Bought Together</h2>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px;" id="pdp-bundle-container">
+    <!-- Rendered dynamically -->
+  </div>
+</section>
+
+<!-- Product Q&A section -->
+<section class="pdp-related glass-panel" style="margin-top: 40px; padding: 30px;" id="pdp-qa-section">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px;">
+    <h2 style="font-family: var(--font-heading); margin: 0;">Product Q&A</h2>
+    <button class="btn-cta" onclick="openAskQuestionModal()" style="min-height: 35px; padding: 6px 14px; font-size: 0.85rem;">Ask a Question</button>
+  </div>
+  
+  <!-- Ask modal/box -->
+  <div id="pdp-ask-box" style="display: none; margin-bottom: 25px; padding: 20px; background: var(--glass-surface-alt); border-radius: var(--radius-card); border: 1px solid var(--glass-border);">
+    <h4 style="margin: 0 0 10px 0;">Ask a Question</h4>
+    <textarea id="pdp-question-text" placeholder="Type your question here..." rows="3" style="width: 100%; background: var(--glass-surface); border: 1px solid var(--glass-border); color: var(--text-primary); border-radius: 8px; padding: 10px; font-family: var(--font-body); font-size: 0.9rem; outline: none; box-sizing: border-box;"></textarea>
+    <div style="display: flex; gap: 10px; margin-top: 10px; justify-content: flex-end;">
+      <button class="btn-cta" style="background: var(--text-muted); min-height: 35px; padding: 6px 14px; font-size: 0.85rem;" onclick="toggleAskBox(false)">Cancel</button>
+      <button class="btn-cta" style="min-height: 35px; padding: 6px 14px; font-size: 0.85rem;" onclick="submitQuestion()">Submit Question</button>
+    </div>
+  </div>
+
+  <div id="pdp-qa-list" style="display: flex; flex-direction: column; gap: 20px;">
+    <!-- Q&A populated dynamically -->
+  </div>
+</section>
 
 <!-- Related Products section -->
 <section class="pdp-related" style="margin-top: 40px; display: none;" id="pdp-related-section">

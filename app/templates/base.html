@@ -219,6 +219,119 @@
       <button class="btn-cta" style="width: 100%; margin-top: 15px;" onclick="navigateToCheckout()">Checkout</button>
     </div>
   </aside>
+  <!-- Auth Login/Register Modal -->
+  <div id="auth-modal" class="cart-overlay" style="display: none; z-index: 1000; align-items: center; justify-content: center; background: rgba(0,0,0,0.5); position: fixed; inset: 0;">
+    <div class="glass-panel" style="width: 100%; max-width: 400px; padding: 30px; position: relative; background: #ffffff; color: #1a1b23; border: 1px solid var(--glass-border); border-radius: var(--radius-card); box-shadow: var(--glass-shadow);">
+      <button onclick="closeAuthModal()" style="position: absolute; right: 15px; top: 15px; background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: #444;">&times;</button>
+      
+      <div style="display: flex; gap: 15px; margin-bottom: 20px; border-bottom: 2px solid #eeedf8;">
+        <button id="tab-login-btn" onclick="switchAuthTab('login')" style="flex: 1; padding: 10px; background: transparent; border: none; font-weight: bold; cursor: pointer; border-bottom: 2px solid var(--accent-primary); color: var(--accent-primary);">Login</button>
+        <button id="tab-register-btn" onclick="switchAuthTab('register')" style="flex: 1; padding: 10px; background: transparent; border: none; font-weight: bold; cursor: pointer; color: #444654;">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form-el" onsubmit="handleLoginSubmit(event)" style="display: flex; flex-direction: column; gap: 15px;">
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+          <label style="font-size: 0.85rem; font-weight: 600; color: #1a1b23;">Email Address</label>
+          <input type="email" id="login-email" required style="padding: 10px; border: 1px solid #c4c5d7; border-radius: 6px; background: #fbf8ff; color: #1a1b23;">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+          <label style="font-size: 0.85rem; font-weight: 600; color: #1a1b23;">Password</label>
+          <input type="password" id="login-password" required style="padding: 10px; border: 1px solid #c4c5d7; border-radius: 6px; background: #fbf8ff; color: #1a1b23;">
+        </div>
+        <button type="submit" class="btn-cta" style="width: 100%; min-height: 40px; margin-top: 10px;">Sign In</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form-el" onsubmit="handleRegisterSubmit(event)" style="display: none; flex-direction: column; gap: 15px;">
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+          <label style="font-size: 0.85rem; font-weight: 600; color: #1a1b23;">Full Name</label>
+          <input type="text" id="register-name" required style="padding: 10px; border: 1px solid #c4c5d7; border-radius: 6px; background: #fbf8ff; color: #1a1b23;">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+          <label style="font-size: 0.85rem; font-weight: 600; color: #1a1b23;">Email Address</label>
+          <input type="email" id="register-email" required style="padding: 10px; border: 1px solid #c4c5d7; border-radius: 6px; background: #fbf8ff; color: #1a1b23;">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+          <label style="font-size: 0.85rem; font-weight: 600; color: #1a1b23;">Password</label>
+          <input type="password" id="register-password" required style="padding: 10px; border: 1px solid #c4c5d7; border-radius: 6px; background: #fbf8ff; color: #1a1b23;">
+        </div>
+        <button type="submit" class="btn-cta" style="width: 100%; min-height: 40px; margin-top: 10px;">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    window.showAuthModal = () => {
+      document.getElementById('auth-modal').style.display = 'flex';
+    };
+    window.closeAuthModal = () => {
+      document.getElementById('auth-modal').style.display = 'none';
+      const url = new URL(window.location);
+      url.searchParams.delete('login');
+      window.history.replaceState({}, document.title, url);
+    };
+    window.switchAuthTab = (tab) => {
+      const loginForm = document.getElementById('login-form-el');
+      const registerForm = document.getElementById('register-form-el');
+      const loginBtn = document.getElementById('tab-login-btn');
+      const registerBtn = document.getElementById('tab-register-btn');
+
+      if (tab === 'login') {
+        loginForm.style.display = 'flex';
+        registerForm.style.display = 'none';
+        loginBtn.style.borderBottom = '2px solid var(--accent-primary)';
+        loginBtn.style.color = 'var(--accent-primary)';
+        registerBtn.style.borderBottom = 'none';
+        registerBtn.style.color = '#444654';
+      } else {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'flex';
+        registerBtn.style.borderBottom = '2px solid var(--accent-primary)';
+        registerBtn.style.color = 'var(--accent-primary)';
+        loginBtn.style.borderBottom = 'none';
+        loginBtn.style.color = '#444654';
+      }
+    };
+    window.handleLoginSubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      try {
+        await window.API.postJSON('/api/auth/login', { email, password });
+        if (window.location.pathname.includes('/checkout') || window.location.search.includes('login=true')) {
+          window.location.href = '/checkout';
+        } else {
+          window.location.reload();
+        }
+      } catch (err) {
+        alert(err.message || 'Login failed.');
+      }
+    };
+    window.handleRegisterSubmit = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('register-name').value;
+      const email = document.getElementById('register-email').value;
+      const password = document.getElementById('register-password').value;
+      try {
+        await window.API.postJSON('/api/auth/register', { name, email, password });
+        await window.API.postJSON('/api/auth/login', { email, password });
+        if (window.location.pathname.includes('/checkout') || window.location.search.includes('login=true')) {
+          window.location.href = '/checkout';
+        } else {
+          window.location.reload();
+        }
+      } catch (err) {
+        alert(err.message || 'Registration failed.');
+      }
+    };
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('login') === 'true') {
+        window.showAuthModal();
+      }
+    });
+  </script>
 
   <!-- Load Global Cart JS -->
   <script src="/static/js/cart.js"></script>

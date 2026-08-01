@@ -15,9 +15,30 @@ if os.environ.get("VERCEL"):
 else:
     DATABASE_URL = "sqlite:///./smart_cart.db"
 
+from sqlalchemy import event
+
+def trigram_similarity(s1, s2):
+    if not s1 or not s2:
+        return 0.0
+    s1, s2 = str(s1).lower(), str(s2).lower()
+    def get_trigrams(s):
+        s_padded = f"  {s}  "
+        return {s_padded[i:i+3] for i in range(len(s_padded) - 2)}
+    t1 = get_trigrams(s1)
+    t2 = get_trigrams(s2)
+    union_len = len(t1.union(t2))
+    if union_len == 0:
+        return 0.0
+    return len(t1.intersection(t2)) / union_len
+
 engine = create_engine(
     DATABASE_URL, connect_args={"check_same_thread": False}
 )
+
+@event.listens_for(engine, "connect")
+def connect(dbapi_connection, connection_record):
+    dbapi_connection.create_function("similarity", 2, trigram_similarity)
+
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()

@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadDeals();
   await loadTrending();
   await loadFeatureBanner();
+  await loadPersonalizedRecommendations();
   await loadTopPicks();
   await loadTrustReviews();
   
@@ -373,3 +374,59 @@ window.addToCartStub = (id) => {
 window.toggleWishlistStub = (id) => {
   console.log(`Wishlist Toggle Clicked for Product ID: ${id}. Real logic wired in Module 4.`);
 };
+
+async function loadPersonalizedRecommendations() {
+  const section = document.getElementById("personalized-recs");
+  const recentlyViewedContainer = document.getElementById("recently-viewed-cards");
+  const recommendedContainer = document.getElementById("recommended-cards");
+  if (!section || !recentlyViewedContainer || !recommendedContainer) return;
+
+  try {
+    const data = await window.API.getJSON("/api/recommendations/homepage");
+    if (!data) return;
+
+    let hasViewed = data.recently_viewed && data.recently_viewed.length > 0;
+    let hasRecs = data.recommended && data.recommended.length > 0;
+
+    if (hasViewed || hasRecs) {
+      section.style.display = "block";
+    }
+
+    if (hasViewed) {
+      recentlyViewedContainer.innerHTML = data.recently_viewed.map((p, idx) => `
+        <div class="product-card" style="flex: 0 0 240px; transition-delay: ${idx * 50}ms;">
+          <a href="/products/${p.id}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
+            <div class="product-card-img-wrapper" style="height: 180px; display: flex; align-items: center; justify-content: center; background: var(--glass-surface-alt); border-radius: var(--radius-card); overflow: hidden;">
+              <img src="${p.image_url}" alt="${p.title}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+            </div>
+            <h4 style="margin: 5px 0 0 0; font-size: 0.9rem; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">${p.title}</h4>
+            <div class="price-row" style="margin-top: auto; display: flex; align-items: center; gap: 8px;">
+              <span class="price-selling" style="font-weight: bold; color: var(--text-primary);">₹${p.selling_price}</span>
+              ${p.discount_percent > 0 ? `<span class="discount-badge" style="font-size: 0.75rem; background: var(--accent-secondary); color: var(--text-primary); padding: 2px 6px; border-radius: 4px;">${p.discount_percent}% OFF</span>` : ""}
+            </div>
+          </a>
+        </div>
+      `).join("");
+    }
+
+    if (hasRecs) {
+      recommendedContainer.innerHTML = data.recommended.map((p, idx) => `
+        <div class="product-card" style="flex: 0 0 240px; transition-delay: ${idx * 50}ms;">
+          <a href="/products/${p.id}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
+            <div class="product-card-img-wrapper" style="height: 180px; display: flex; align-items: center; justify-content: center; background: var(--glass-surface-alt); border-radius: var(--radius-card); overflow: hidden;">
+              <img src="${p.image_url}" alt="${p.title}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+            </div>
+            <h4 style="margin: 5px 0 0 0; font-size: 0.9rem; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">${p.title}</h4>
+            <div class="price-row" style="margin-top: auto; display: flex; align-items: center; gap: 8px;">
+              <span class="price-selling" style="font-weight: bold; color: var(--text-primary);">₹${p.selling_price}</span>
+              ${p.discount_percent > 0 ? `<span class="discount-badge" style="font-size: 0.75rem; background: var(--accent-secondary); color: var(--text-primary); padding: 2px 6px; border-radius: 4px;">${p.discount_percent}% OFF</span>` : ""}
+            </div>
+          </a>
+        </div>
+      `).join("");
+    }
+
+  } catch (err) {
+    console.error("Failed to load personalized recommendations:", err);
+  }
+}

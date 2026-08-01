@@ -50,7 +50,8 @@ def seed_db():
         cat_map = {}
         for parent_name, children in TAXONOMY.items():
             parent_slug = generate_slug(parent_name)
-            parent_cat = models.Category(name=parent_name, slug=parent_slug, parent_id=None)
+            p_window = 10 if "Accessories" in parent_name else 7
+            parent_cat = models.Category(name=parent_name, slug=parent_slug, parent_id=None, return_window_days=p_window)
             db.add(parent_cat)
             db.commit()
             db.refresh(parent_cat)
@@ -61,7 +62,8 @@ def seed_db():
                 child_cat = models.Category(
                     name=child_name,
                     slug=f"{parent_slug}-{child_slug}",
-                    parent_id=parent_cat.id
+                    parent_id=parent_cat.id,
+                    return_window_days=p_window
                 )
                 db.add(child_cat)
                 db.commit()
@@ -114,30 +116,37 @@ def seed_db():
         # Seed Coupons
         c1 = models.Coupon(
             code="SAVE10",
-            discount_type="percent",
-            discount_value=10,
-            min_cart_value=100,
-            active=True,
-            expires_at=datetime.datetime.utcnow() + datetime.timedelta(days=30)
+            type="percent",
+            value=10,
+            min_cart_value=100.0,
+            starts_at=datetime.datetime.utcnow() - datetime.timedelta(days=1),
+            expires_at=datetime.datetime.utcnow() + datetime.timedelta(days=30),
+            usage_limit_total=1000,
+            usage_limit_per_user=1
         )
         c2 = models.Coupon(
             code="FLAT500",
-            discount_type="flat",
-            discount_value=500,
-            min_cart_value=2000,
-            active=True,
-            expires_at=datetime.datetime.utcnow() + datetime.timedelta(days=30)
+            type="flat",
+            value=500,
+            min_cart_value=2000.0,
+            starts_at=datetime.datetime.utcnow() - datetime.timedelta(days=1),
+            expires_at=datetime.datetime.utcnow() + datetime.timedelta(days=30),
+            usage_limit_total=500,
+            usage_limit_per_user=1
         )
         c3 = models.Coupon(
             code="EXPIRED50",
-            discount_type="percent",
-            discount_value=50,
-            min_cart_value=100,
-            active=True,
-            expires_at=datetime.datetime.utcnow() - datetime.timedelta(days=1) # Expired yesterday
+            type="percent",
+            value=50,
+            min_cart_value=100.0,
+            starts_at=datetime.datetime.utcnow() - datetime.timedelta(days=5),
+            expires_at=datetime.datetime.utcnow() - datetime.timedelta(days=1), # Expired yesterday
+            usage_limit_total=100,
+            usage_limit_per_user=1
         )
         db.add(c1)
         db.add(c2)
+        db.add(c3)
         db.add(c3)
         db.commit()
 
@@ -361,13 +370,15 @@ def seed_db():
                 rating_count=p_info["rating_count"],
                 units_sold_7d=p_info["units_sold_7d"],
                 is_deal=p_info["is_deal"],
-                deal_end_time=p_info["deal_end_time"]
+                deal_end_time=p_info["deal_end_time"],
+                hsn_code="8518"
             )
             db.add(p_model)
             db.commit()
             db.refresh(p_model)
             inserted_products.append(p_model)
 
+            total_stock = 0
             for v_info in p_info["variants"]:
                 v_model = models.ProductVariant(
                     product_id=p_model.id,
@@ -377,6 +388,18 @@ def seed_db():
                     image_urls_json=json.dumps(v_info["imgs"])
                 )
                 db.add(v_model)
+                total_stock += v_info["stock_qty"]
+            db.commit()
+
+            # Create default Offer for each product (representing Smart Cart's offer)
+            offer_model = models.Offer(
+                product_id=p_model.id,
+                seller_id=1,
+                price=p_model.selling_price,
+                stock=total_stock,
+                fulfillment_speed_days=2
+            )
+            db.add(offer_model)
             db.commit()
 
         print("Seeding reviews...")

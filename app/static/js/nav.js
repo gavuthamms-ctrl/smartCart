@@ -43,7 +43,7 @@ function initHeaderSearchAutocomplete() {
 
     debounceTimer = setTimeout(async () => {
       try {
-        const data = await window.API.getJSON(`/api/search/suggest?q=${encodeURIComponent(q)}`);
+        const data = await window.API.getJSON(`/api/search/suggestions?q=${encodeURIComponent(q)}`);
         renderAutocomplete(data);
       } catch (err) {
         console.error("Suggestions error:", err);
@@ -75,7 +75,7 @@ function renderAutocomplete(data) {
   const suggestionsBox = document.getElementById("search-suggestions-dropdown");
   const searchInput = document.getElementById("search-input");
 
-  if (!data || ((!data.products || data.products.length === 0) && (!data.categories || data.categories.length === 0))) {
+  if (!data) {
     suggestionsBox.style.display = "none";
     return;
   }
@@ -88,13 +88,30 @@ function renderAutocomplete(data) {
 
   let html = "";
 
+  if (data.is_fallback) {
+    html += `<div style="padding: 10px 14px; font-size: 0.8rem; color: var(--text-muted); border-bottom: 1px solid var(--glass-border);">No exact matches found. Try:</div>`;
+  }
+
   if (data.categories && data.categories.length > 0) {
     html += `
-      <div class="suggest-section">
-        <h5>Categories</h5>
+      <div class="suggest-section" style="padding: 8px 0; border-bottom: 1px solid var(--glass-border);">
+        <h5 style="margin: 0 14px 6px 14px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-family: var(--font-heading);">Categories</h5>
         ${data.categories.map(c => `
-          <a href="/products?category=${c.slug}" class="suggest-item">
-            <span>📁 ${c.name}</span>
+          <a href="/products?category=${c.toLowerCase()}" class="suggest-item" style="display: flex; align-items: center; padding: 6px 14px; text-decoration: none; color: var(--text-primary); font-size: 0.85rem; gap: 8px;">
+            <span>📁 ${c}</span>
+          </a>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  if (data.brands && data.brands.length > 0) {
+    html += `
+      <div class="suggest-section" style="padding: 8px 0; border-bottom: 1px solid var(--glass-border);">
+        <h5 style="margin: 0 14px 6px 14px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-family: var(--font-heading);">Brands</h5>
+        ${data.brands.map(b => `
+          <a href="/products?brand=${encodeURIComponent(b)}" class="suggest-item" style="display: flex; align-items: center; padding: 6px 14px; text-decoration: none; color: var(--text-primary); font-size: 0.85rem; gap: 8px;">
+            <span>🏷️ ${b}</span>
           </a>
         `).join("")}
       </div>
@@ -103,12 +120,15 @@ function renderAutocomplete(data) {
 
   if (data.products && data.products.length > 0) {
     html += `
-      <div class="suggest-section">
-        <h5>Products</h5>
+      <div class="suggest-section" style="padding: 8px 0;">
+        <h5 style="margin: 0 14px 6px 14px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-family: var(--font-heading);">Products</h5>
         ${data.products.map(p => `
-          <a href="/products/${p.slug}" class="suggest-item">
-            <img src="${p.thumbnail || p.image || '/static/images/placeholder.jpg'}" alt="${p.title}">
-            <span>${p.title}</span>
+          <a href="/products/${p.id}" class="suggest-item" style="display: flex; align-items: center; padding: 6px 14px; text-decoration: none; color: var(--text-primary); font-size: 0.85rem; gap: 10px;">
+            <img src="${p.image_url || '/static/images/placeholder.jpg'}" alt="${p.title}" style="width: 32px; height: 32px; object-fit: contain; border-radius: 4px; background: var(--glass-surface-alt);">
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-weight: 500;">${p.title}</span>
+              <span style="font-size: 0.75rem; color: var(--accent-primary);">₹${p.selling_price}</span>
+            </div>
           </a>
         `).join("")}
       </div>
@@ -116,7 +136,7 @@ function renderAutocomplete(data) {
   }
 
   suggestionsBox.innerHTML = html;
-  suggestionsBox.style.display = "flex";
+  suggestionsBox.style.display = "block";
 }
 
 document.addEventListener("DOMContentLoaded", () => {

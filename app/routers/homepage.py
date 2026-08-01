@@ -20,11 +20,26 @@ def get_feature(db: Session = Depends(get_db)):
 
 @router.get("/deal-of-the-day", response_model=List[schemas.ProductCard])
 def get_deals(db: Session = Depends(get_db)):
-    return recommendation.get_deal_of_the_day(db)
+    from ..services import redis_cache
+    cache_key = "homepage:deal_of_the_day"
+    cached = redis_cache.get_cached_data(cache_key)
+    if cached:
+        return cached
+    res = recommendation.get_deal_of_the_day(db)
+    # Serialize to avoid Pydantic models in pure cache check (or just cache the raw results)
+    redis_cache.set_cached_data(cache_key, res, ttl=300)
+    return res
 
 @router.get("/trending", response_model=List[schemas.ProductCard])
 def get_trending(db: Session = Depends(get_db)):
-    return recommendation.get_trending_now(db)
+    from ..services import redis_cache
+    cache_key = "homepage:trending"
+    cached = redis_cache.get_cached_data(cache_key)
+    if cached:
+        return cached
+    res = recommendation.get_trending_now(db)
+    redis_cache.set_cached_data(cache_key, res, ttl=300)
+    return res
 
 @router.get("/top-picks", response_model=List[schemas.ProductCard])
 def get_picks(user_id: Optional[int] = None, db: Session = Depends(get_db)):

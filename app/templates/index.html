@@ -80,6 +80,31 @@
     <!-- Renders dynamically -->
   </section>
 
+  <!-- PERSONALIZED RECOMMENDATIONS -->
+  <section id="personalized-recs" class="glass-section reveal-section" style="display: none;">
+    <div class="rail-header">
+      <h2>Recently Viewed</h2>
+      <div class="rail-controls">
+        <button class="rail-btn" onclick="scrollRail('recently-viewed-cards', -1)">&larr;</button>
+        <button class="rail-btn" onclick="scrollRail('recently-viewed-cards', 1)">&rarr;</button>
+      </div>
+    </div>
+    <div class="cards-rail custom-scrollbar" id="recently-viewed-cards" style="margin-bottom: 30px;">
+      <!-- Renders recently viewed products dynamically -->
+    </div>
+
+    <div class="rail-header">
+      <h2>Recommended For You</h2>
+      <div class="rail-controls">
+        <button class="rail-btn" onclick="scrollRail('recommended-cards', -1)">&larr;</button>
+        <button class="rail-btn" onclick="scrollRail('recommended-cards', 1)">&rarr;</button>
+      </div>
+    </div>
+    <div class="cards-rail custom-scrollbar" id="recommended-cards">
+      <!-- Renders category-based suggestions dynamically -->
+    </div>
+  </section>
+
   <!-- 6. TOP PICKS FOR YOU -->
   <section id="top-picks" class="glass-section reveal-section">
     <div class="rail-header">

@@ -123,3 +123,34 @@ def get_order_detail(
         "items": items_list,
         "history": history_list
     }
+
+@router.get("/api/orders/{order_id}/invoice")
+def get_order_invoice(
+    order_id: int,
+    user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+
+    order = db.query(models.Order).filter(models.Order.id == order_id, models.Order.user_id == user.id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    invoice_record = db.query(models.Invoice).filter(models.Invoice.order_id == order_id).first()
+    if not invoice_record:
+        raise HTTPException(status_code=404, detail="Invoice not generated for this order yet.")
+
+    return {
+        "invoice_number": invoice_record.invoice_number,
+        "gstin": invoice_record.gstin,
+        "tax_breakdown": json.loads(invoice_record.tax_breakdown) if invoice_record.tax_breakdown else {},
+        "generated_at": invoice_record.generated_at.strftime("%Y-%m-%d %H:%M:%S"),
+        "billing_address": {
+            "name": order.address.name,
+            "line1": order.address.line1,
+            "city": order.address.city,
+            "state": order.address.state,
+            "pincode": order.address.pincode
+        }
+    }
