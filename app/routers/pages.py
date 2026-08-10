@@ -71,12 +71,10 @@ def wishlist(request: Request, session_id: str = Depends(get_or_create_session_i
 
 # Admin routes: protected by the admin role check
 @router.get("/admin", response_class=HTMLResponse)
-@router.get("/admin/products", response_class=HTMLResponse)
-@router.get("/admin/orders", response_class=HTMLResponse)
-@router.get("/admin/homepage-slides", response_class=HTMLResponse)
-@router.get("/admin/coupons", response_class=HTMLResponse)
+@router.get("/admin/{subpath:path}", response_class=HTMLResponse)
 def admin_dashboard(
     request: Request,
+    subpath: str = "",
     db: Session = Depends(get_db),
     user: models.User = Depends(get_current_user),
     session_id: str = Depends(get_or_create_session_id)

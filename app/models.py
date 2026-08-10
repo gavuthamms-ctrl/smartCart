@@ -223,11 +223,13 @@ class CouponRedemption(Base):
     id = Column(Integer, primary_key=True, index=True)
     coupon_id = Column(Integer, ForeignKey("coupons.id", ondelete="CASCADE"), nullable=False)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    order_id = Column(Integer, nullable=True) # nullable until order created
+    order_id = Column(Integer, ForeignKey("orders.id", ondelete="CASCADE"), nullable=True) # nullable until order created
+    discount_amount = Column(Float, default=0.0, nullable=False)
     redeemed_at = Column(DateTime, default=datetime.datetime.utcnow)
 
     coupon = relationship("Coupon")
     user = relationship("User")
+    order = relationship("Order")
 
 class FlashSale(Base):
     __tablename__ = "flash_sales"

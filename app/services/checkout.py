@@ -175,7 +175,8 @@ def place_order(db: Session, user_id: int, address_id: int, payment_method: str,
             redemption = models.CouponRedemption(
                 coupon_id=coupon.id,
                 user_id=user_id,
-                order_id=order.id
+                order_id=order.id,
+                discount_amount=discount_val
             )
             db.add(redemption)
 

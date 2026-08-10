@@ -71,10 +71,10 @@ window.Cart = {
     
     // 1. Update header badge count
     const totalQty = cart.items.reduce((sum, item) => sum + item.qty, 0);
-    const badge = document.getElementById("cart-count");
-    if (badge) {
-      badge.textContent = totalQty;
-    }
+    ["cart-count", "cart-count-badge", "cart-count-badge-mobile"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = totalQty;
+    });
 
     // 2. Render Drawer list items
     const list = document.getElementById("cart-drawer-items-list");

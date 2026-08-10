@@ -51,6 +51,11 @@
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
       vertical-align: middle;
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      overflow: hidden;
+      white-space: nowrap;
     }
     /* Style scrollbar dynamically */
     ::-webkit-scrollbar {
@@ -67,7 +72,7 @@
   </style>
   {% block extra_css %}{% endblock %}
 </head>
-<body class="text-on-surface min-h-screen flex flex-col justify-between">
+<body class="text-on-surface min-h-screen flex flex-col justify-between pb-16 md:pb-0">
 
   <!-- Fixed WebGL Background shader -->
   <div class="fixed inset-0 w-full h-full -z-10 opacity-100 pointer-events-none">
@@ -146,7 +151,7 @@
   <div class="w-full max-w-[1400px] mx-auto my-0 md:my-10 p-0 md:p-6 flex flex-col md:flex-row gap-6 h-auto min-h-screen md:min-h-[85vh]">
     
     <!-- Sidebar Navigation -->
-    <aside class="w-full md:w-[260px] bg-surface-container-lowest md:rounded-canvas p-6 flex flex-col justify-between shadow-[0px_20px_40px_rgba(0,0,0,0.04)] border border-white/40">
+    <aside class="hidden md:flex md:w-[260px] bg-surface-container-lowest md:rounded-canvas p-6 flex-col justify-between shadow-[0px_20px_40px_rgba(0,0,0,0.04)] border border-white/40">
       <div>
         <div class="mb-8">
           <a href="/" class="text-xl font-extrabold text-primary flex items-center gap-2">
@@ -192,32 +197,38 @@
     <main class="flex-1 bg-surface-container-lowest md:rounded-canvas p-6 md:p-8 flex flex-col justify-between shadow-[0px_20px_40px_rgba(0,0,0,0.04)] border border-white/40 relative">
       
       <!-- Top Action Bar -->
-      <header class="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
-        <!-- Search bar input -->
-        <div class="w-full md:w-[400px] relative">
-          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
-          <input type="text" id="search-input" placeholder="Search product catalogs..." class="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-pill text-sm focus:outline-none focus:border-primary transition-all">
-          <!-- Suggestion drop -->
-          <div id="search-suggestions-dropdown" class="absolute left-0 right-0 top-full mt-2 bg-white rounded-component border border-gray-100 shadow-xl z-50 overflow-hidden" style="display: none;"></div>
+      <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8">
+        <!-- Logo and Actions (Logo visible on mobile, Actions visible on mobile/desktop) -->
+        <div class="flex items-center justify-between w-full md:w-auto md:order-2 gap-4">
+          <!-- Mobile logo -->
+          <a href="/" class="md:hidden text-xl font-extrabold text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-2xl">shopping_bag</span>
+            <span>Smart Cart</span>
+          </a>
+          
+          <!-- Actions (Notification, Cart, Avatar) -->
+          <div class="flex items-center gap-3">
+            <button class="relative p-2.5 bg-surface rounded-full text-on-surface hover:bg-gray-100 transition-all">
+              <span class="material-symbols-outlined">notifications</span>
+              <span class="absolute top-1 right-1 w-2.5 h-2.5 bg-error rounded-full"></span>
+            </button>
+            
+            <button class="relative p-2.5 bg-surface rounded-full text-on-surface hover:bg-gray-100 transition-all" onclick="event.preventDefault(); toggleCartDrawer();">
+              <span class="material-symbols-outlined">shopping_cart</span>
+              <span id="cart-count" class="absolute -top-1 -right-1 bg-secondary text-on-surface text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+            </button>
+
+            <a href="/account" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold overflow-hidden hover:scale-105 transition-all">
+              <span class="material-symbols-outlined">person</span>
+            </a>
+          </div>
         </div>
 
-        <div class="flex items-center gap-4 ml-auto">
-          <!-- Notification Bell -->
-          <button class="relative p-2.5 bg-surface rounded-full text-on-surface hover:bg-gray-100 transition-all">
-            <span class="material-symbols-outlined">notifications</span>
-            <span class="absolute top-1 right-1 w-2.5 h-2.5 bg-error rounded-full"></span>
-          </button>
-          
-          <!-- Quick Cart button -->
-          <button class="relative p-2.5 bg-surface rounded-full text-on-surface hover:bg-gray-100 transition-all" onclick="event.preventDefault(); toggleCartDrawer();">
-            <span class="material-symbols-outlined">shopping_cart</span>
-            <span id="cart-count" class="absolute -top-1 -right-1 bg-secondary text-on-surface text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
-          </button>
-
-          <!-- Circular avatar user profile -->
-          <a href="/account" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold overflow-hidden hover:scale-105 transition-all">
-            <span class="material-symbols-outlined">person</span>
-          </a>
+        <!-- Search Bar (takes full width on mobile, w-[400px] on desktop) -->
+        <div class="w-full md:w-[400px] md:order-1 relative">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+          <input type="text" id="search-input" placeholder="Search product catalogs..." class="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-pill text-sm focus:outline-none focus:border-primary transition-all">
+          <div id="search-suggestions-dropdown" class="absolute left-0 right-0 top-full mt-2 bg-white rounded-component border border-gray-100 shadow-xl z-50 overflow-hidden" style="display: none;"></div>
         </div>
       </header>
 
@@ -255,6 +266,8 @@
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       const activePath = window.location.pathname;
+      
+      // Desktop Sidebar Nav Buttons
       document.querySelectorAll(".nav-btn").forEach(btn => {
         const path = btn.getAttribute("data-path");
         if (path === activePath || (path !== "/" && activePath.startsWith(path))) {
@@ -263,6 +276,19 @@
           btn.querySelector(".material-symbols-outlined").style.fontVariationSettings = "'FILL' 1";
         } else {
           btn.classList.remove("bg-primary", "text-white");
+          btn.classList.add("text-on-surface-variant");
+        }
+      });
+
+      // Mobile Bottom Nav Buttons
+      document.querySelectorAll(".nav-btn-mobile").forEach(btn => {
+        const path = btn.getAttribute("data-path");
+        if (path === activePath || (path !== "/" && activePath.startsWith(path))) {
+          btn.classList.add("text-primary");
+          btn.classList.remove("text-on-surface-variant");
+          btn.querySelector(".material-symbols-outlined").style.fontVariationSettings = "'FILL' 1";
+        } else {
+          btn.classList.remove("text-primary");
           btn.classList.add("text-on-surface-variant");
         }
       });
@@ -380,8 +406,10 @@
       const email = document.getElementById('login-email').value;
       const password = document.getElementById('login-password').value;
       try {
-        await window.API.postJSON('/api/auth/login', { email, password });
-        if (window.location.pathname.includes('/checkout') || window.location.search.includes('login=true')) {
+        const res = await window.API.postJSON('/api/auth/login', { email, password });
+        if (res && res.role === 'admin') {
+          window.location.href = '/admin';
+        } else if (window.location.pathname.includes('/checkout') || window.location.search.includes('login=true')) {
           window.location.href = '/checkout';
         } else {
           window.location.reload();
@@ -414,5 +442,33 @@
       }
     });
   </script>
+  <!-- Modern Mobile Bottom Navigation Bar (Visible on mobile only) -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 px-6 py-2.5 flex justify-between items-center z-40 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
+    <a href="/" class="nav-btn-mobile flex flex-col items-center gap-0.5 text-on-surface-variant" data-path="/">
+      <span class="material-symbols-outlined text-[24px]">explore</span>
+      <span class="text-[10px] font-bold">Discover</span>
+    </a>
+    <a href="/products" class="nav-btn-mobile flex flex-col items-center gap-0.5 text-on-surface-variant" data-path="/products">
+      <span class="material-symbols-outlined text-[24px]">storefront</span>
+      <span class="text-[10px] font-bold">Shop</span>
+    </a>
+    <a href="/wishlist" class="nav-btn-mobile flex flex-col items-center gap-0.5 text-on-surface-variant" data-path="/wishlist">
+      <span class="material-symbols-outlined text-[24px]">favorite</span>
+      <span class="text-[10px] font-bold">Wishlist</span>
+    </a>
+    <a href="/cart" class="nav-btn-mobile flex flex-col items-center gap-0.5 text-on-surface-variant" data-path="/cart">
+      <span class="relative">
+        <span class="material-symbols-outlined text-[24px]">shopping_cart</span>
+        <span id="cart-count-badge-mobile" class="absolute -top-1.5 -right-2.5 bg-secondary text-on-surface font-extrabold text-[9px] px-1.5 py-0.5 rounded-full font-sans">0</span>
+      </span>
+      <span class="text-[10px] font-bold">Cart</span>
+    </a>
+    <a href="/account" class="nav-btn-mobile flex flex-col items-center gap-0.5 text-on-surface-variant" data-path="/account">
+      <span class="material-symbols-outlined text-[24px]">account_circle</span>
+      <span class="text-[10px] font-bold">Account</span>
+    </a>
+  </nav>
+
+  {% block extra_js %}{% endblock %}
 </body>
 </html>

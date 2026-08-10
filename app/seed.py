@@ -411,7 +411,7 @@ def seed_db():
                     color=v_info["color"],
                     sku=v_info["sku"],
                     stock_qty=v_info["stock_qty"],
-                    image_urls_json=json.dumps(v_info["imgs"])
+                    image_urls_json=json.dumps([{"url": url, "public_id": None} for url in v_info["imgs"]])
                 )
                 db.add(v_model)
                 total_stock += v_info["stock_qty"]
