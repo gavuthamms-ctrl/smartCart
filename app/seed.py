@@ -39,9 +39,10 @@ PRODUCT_IMAGES = {
     ]
 }
 
-def seed_db():
-    print("Recreating database tables...")
-    Base.metadata.drop_all(bind=engine)
+def seed_db(drop_existing: bool = True):
+    if drop_existing:
+        print("Recreating database tables...")
+        Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
 
     db = SessionLocal()

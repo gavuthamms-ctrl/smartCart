@@ -3,6 +3,15 @@
 {% block title %}Smart Cart | Product Details{% endblock %}
 
 {% block content %}
+<!-- Breadcrumbs -->
+<div class="text-xs font-bold text-gray-500 mb-6 flex items-center gap-1.5" id="pdp-breadcrumbs">
+  <a href="/" class="hover:text-primary transition-all">Home</a>
+  <span class="text-gray-400">/</span>
+  <span class="text-gray-400" id="pdp-breadcrumb-category">Category</span>
+  <span class="text-gray-400">/</span>
+  <span class="text-gray-800" id="pdp-breadcrumb-title">Product</span>
+</div>
+
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8" id="pdp-container" style="display: none;">
   <!-- Left Column: Product gallery and details tabs -->
   <div class="lg:col-span-2 space-y-6">

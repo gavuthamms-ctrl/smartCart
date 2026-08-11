@@ -36,7 +36,9 @@ def startup_populate_db():
         product_count = db.query(models.Product).count()
         if product_count == 0:
             print("[STARTUP] Database is empty. Running auto-seeding...")
-            seed_db()
+            from .database import DATABASE_URL
+            is_sqlite = "sqlite" in DATABASE_URL
+            seed_db(drop_existing=is_sqlite)
         else:
             now = datetime.datetime.utcnow()
             deals = db.query(models.Product).filter(models.Product.is_deal == True).all()

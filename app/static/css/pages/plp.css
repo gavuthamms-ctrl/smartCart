@@ -164,17 +164,31 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(0,0,0,0.05);
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  padding: 6px 12px;
+  border-radius: 8px;
   font-size: 0.75rem;
   color: var(--text-primary);
-  font-weight: 500;
+  font-weight: 600;
+  transition: all 150ms ease;
+}
+
+.filter-chip:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--accent-primary);
 }
 
 .filter-chip span.remove-chip {
   cursor: pointer;
   font-weight: bold;
+  color: var(--text-secondary);
+  margin-left: 2px;
+  transition: color 150ms ease;
+}
+
+.filter-chip span.remove-chip:hover {
+  color: var(--accent-primary);
 }
 
 .plp-grid {

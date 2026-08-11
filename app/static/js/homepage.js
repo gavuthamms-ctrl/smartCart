@@ -140,11 +140,27 @@ async function loadCategoriesRail() {
   const container = document.getElementById("category-chips-container");
   try {
     const categories = await window.API.getJSON("/api/categories");
-    container.innerHTML = categories.map(c => `
-      <a href="/products?category=${c.slug}" class="chip glass-panel" style="text-decoration: none; color: var(--text-primary); font-weight: 500; font-size: 0.9rem; transition: background 150ms ease;">
-        📁 ${c.name}
-      </a>
-    `).join("");
+    const categoryImages = {
+      "earbuds": "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=400&auto=format&fit=crop&q=80",
+      "neckbands": "https://images.unsplash.com/photo-1613040809024-b4ef7ba99bc3?w=400&auto=format&fit=crop&q=80",
+      "smartwatches": "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?w=400&auto=format&fit=crop&q=80",
+      "accessories": "https://images.unsplash.com/photo-1601524909162-be87252be298?w=400&auto=format&fit=crop&q=80"
+    };
+    container.innerHTML = categories.map(c => {
+      const imgUrl = categoryImages[c.slug] || "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400&auto=format&fit=crop&q=80";
+      return `
+        <a href="/products?category=${c.slug}" class="relative rounded-canvas overflow-hidden h-28 block group border border-gray-100 shadow-sm" style="text-decoration: none;">
+          <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" style="background-image: url('${imgUrl}');"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10 flex flex-col justify-end p-3">
+            <span class="text-white font-bold text-sm tracking-tight">${c.name}</span>
+            <span class="text-white/70 text-[10px] font-semibold flex items-center gap-0.5 mt-0.5">
+              <span>Shop Collection</span>
+              <span class="material-symbols-outlined text-[10px] transition-transform group-hover:translate-x-1">arrow_forward</span>
+            </span>
+          </div>
+        </a>
+      `;
+    }).join("");
   } catch (err) {
     console.error("Failed to load categories:", err);
   }
@@ -161,7 +177,7 @@ async function loadDeals() {
           <p style="margin-top: 10px; font-weight: 500;">No active deals right now. Check back soon!</p>
         </div>
       `;
-      const countdownBadge = document.getElementById("deal-of-the-day").querySelector(".deal-countdown-badge");
+      const countdownBadge = document.getElementById("deal-countdown-badge");
       if (countdownBadge) countdownBadge.style.display = "none";
       return;
     }
@@ -390,9 +406,12 @@ async function loadPersonalizedRecommendations() {
 
     if (hasViewed || hasRecs) {
       section.style.display = "block";
+    } else {
+      section.style.display = "none";
     }
 
     if (hasViewed) {
+      recentlyViewedContainer.parentElement.style.display = "block";
       recentlyViewedContainer.innerHTML = data.recently_viewed.map((p, idx) => `
         <div class="product-card" style="flex: 0 0 240px; transition-delay: ${idx * 50}ms;">
           <a href="/products/${p.slug}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
@@ -407,9 +426,12 @@ async function loadPersonalizedRecommendations() {
           </a>
         </div>
       `).join("");
+    } else {
+      recentlyViewedContainer.parentElement.style.display = "none";
     }
 
     if (hasRecs) {
+      recommendedContainer.parentElement.style.display = "block";
       recommendedContainer.innerHTML = data.recommended.map((p, idx) => `
         <div class="product-card" style="flex: 0 0 240px; transition-delay: ${idx * 50}ms;">
           <a href="/products/${p.slug}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
@@ -424,6 +446,8 @@ async function loadPersonalizedRecommendations() {
           </a>
         </div>
       `).join("");
+    } else {
+      recommendedContainer.parentElement.style.display = "none";
     }
 
   } catch (err) {

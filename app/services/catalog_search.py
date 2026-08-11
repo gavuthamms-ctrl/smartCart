@@ -206,7 +206,10 @@ def get_suggestions(db: Session, q: str):
             try:
                 urls = json.loads(p.variants[0].image_urls_json)
                 if urls and len(urls) > 0:
-                    first_img = urls[0]
+                    if isinstance(urls[0], dict) and "url" in urls[0]:
+                        first_img = urls[0]["url"]
+                    else:
+                        first_img = urls[0]
             except Exception:
                 pass
         slug = p.slug or p.title.lower().replace(" ", "-").replace("/", "-")

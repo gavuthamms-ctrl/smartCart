@@ -29,6 +29,14 @@ async function loadProductDetails(slug) {
     // Display components
     document.getElementById("pdp-container").style.display = "grid";
     
+    // Render breadcrumbs
+    const bcCat = document.getElementById("pdp-breadcrumb-category");
+    const bcTitle = document.getElementById("pdp-breadcrumb-title");
+    if (bcCat && bcTitle && data.category) {
+      bcCat.innerHTML = `<a href="/products?category=${data.category.slug}" class="hover:text-primary transition-all" style="text-decoration: none; color: inherit;">${data.category.name}</a>`;
+      bcTitle.textContent = data.title;
+    }
+    
     // Update Title, Brand, Short Desc
     document.getElementById("pdp-brand").textContent = data.brand;
     document.getElementById("pdp-title").textContent = data.title;

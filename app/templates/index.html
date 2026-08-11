@@ -59,11 +59,11 @@
     </div>
   </section>
 
-  <!-- Category Filter Pills -->
-  <section class="border-t border-b border-gray-100 py-4">
-    <h3 class="text-xs font-bold text-on-surface-variant/80 uppercase tracking-widest mb-3">Browse by Category</h3>
-    <div class="flex flex-wrap gap-2" id="category-chips-container">
-      <!-- Loaded dynamically -->
+  <!-- Category Visual Grid Tiles -->
+  <section class="border-t border-b border-gray-100 py-6">
+    <h3 class="text-xs font-bold text-on-surface-variant/80 uppercase tracking-widest mb-4">Browse by Category</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="category-chips-container">
+      <!-- Loaded dynamically as tiles -->
     </div>
   </section>
 
@@ -72,7 +72,7 @@
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-3">
         <h2 class="text-xl font-extrabold tracking-tight">Deals of the Day</h2>
-        <span class="bg-error/10 text-error text-[10px] font-bold px-2 py-0.5 rounded-pill flex items-center gap-1">
+        <span id="deal-countdown-badge" class="bg-error/10 text-error text-[10px] font-bold px-2 py-0.5 rounded-pill flex items-center gap-1">
           <span class="material-symbols-outlined text-xs">schedule</span>
           <span>Ends in: <span id="global-deal-timer">00:00:00</span></span>
         </span>
@@ -102,7 +102,7 @@
   </section>
 
   <!-- Dynamic recommendations slot -->
-  <section id="personalized-recs" class="space-y-6" style="display: none;">
+  <section id="personalized-recs" class="space-y-6">
     <div class="space-y-4">
       <h2 class="text-xl font-extrabold tracking-tight">Recently Viewed</h2>
       <div class="flex gap-6 overflow-x-auto pb-4 scroll-smooth snap-x snap-mandatory custom-scrollbar" id="recently-viewed-cards"></div>

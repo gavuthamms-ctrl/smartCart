@@ -16,7 +16,10 @@ def build_product_card(product: models.Product, seconds_remaining: int = None, s
         try:
             urls = json.loads(product.variants[0].image_urls_json)
             if urls and len(urls) > 0:
-                first_image = urls[0]
+                if isinstance(urls[0], dict) and "url" in urls[0]:
+                    first_image = urls[0]["url"]
+                else:
+                    first_image = urls[0]
         except Exception:
             pass
 
