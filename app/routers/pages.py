@@ -8,6 +8,29 @@ from .auth import get_current_user, require_roles, get_or_create_session_id
 
 router = APIRouter(tags=["pages"])
 
+@router.get("/api/debug/db-check")
+def debug_db_check(db: Session = Depends(get_db)):
+    try:
+        from ..database import DATABASE_URL
+        from ..models import Product
+        
+        masked_url = DATABASE_URL
+        if DATABASE_URL and "sqlite" not in DATABASE_URL:
+            import re
+            masked_url = re.sub(r"://[^:]+:[^@]+@", "://***:***@", DATABASE_URL)
+            
+        p_count = db.query(Product).count()
+        active_p_count = db.query(Product).filter(Product.active == True).count()
+        
+        return {
+            "database_url": masked_url,
+            "dialect": db.bind.dialect.name,
+            "products_count": p_count,
+            "active_products_count": active_p_count
+        }
+    except Exception as e:
+        return {"error": str(e)}
+
 templates = Jinja2Templates(directory="app/templates")
 templates.env.cache = None
 
