@@ -16,7 +16,7 @@
   <!-- Left Column: Product gallery and details tabs -->
   <div class="lg:col-span-2 space-y-6">
     <!-- Image Gallery -->
-    <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm flex flex-col items-center">
+    <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm flex flex-col items-center fade-in-ready">
       <div class="w-full max-w-lg aspect-square overflow-hidden rounded-component border border-gray-100 relative group cursor-zoom-in" id="pdp-main-img-wrapper" onmousemove="zoomMainImage(event)" onmouseleave="resetZoomImage()">
         <img id="pdp-main-img" src="/static/images/placeholder.jpg" alt="Product Image" class="w-full h-full object-contain transition-transform duration-200">
       </div>
@@ -27,7 +27,7 @@
     </div>
 
     <!-- Product Description / Specs / Reviews Tabs -->
-    <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm">
+    <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm fade-in-ready">
       <nav class="flex gap-4 border-b border-gray-100 pb-3 mb-4">
         <button class="tab-nav-btn pb-2 text-sm font-bold border-b-2 border-primary text-primary" onclick="switchTab('description')">Description</button>
         <button class="tab-nav-btn pb-2 text-sm font-bold text-gray-500 hover:text-gray-900" onclick="switchTab('specs')">Specifications</button>
@@ -41,7 +41,7 @@
 
   <!-- Right Column: Sticky buy box panel -->
   <aside class="space-y-6 lg:h-fit lg:sticky lg:top-6">
-    <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm flex flex-col gap-4">
+    <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm flex flex-col gap-4 fade-in-ready">
       <div>
         <span class="text-[10px] font-bold uppercase tracking-wider text-primary" id="pdp-brand">Brand</span>
         <h1 class="text-2xl font-black tracking-tight leading-tight mt-1" id="pdp-title">Product Title</h1>

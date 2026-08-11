@@ -66,6 +66,9 @@ async function loadProductDetails(slug) {
     window.renderEMIInfo(data.selling_price);
     window.checkPdpFlashSale(data.id);
 
+    // Trigger animations for the main PDP columns
+    window.triggerAnimation(document.getElementById("pdp-container"));
+
   } catch (err) {
     console.error("Failed to load PDP detail:", err);
     document.getElementById("pdp-container").innerHTML = `
@@ -421,7 +424,7 @@ function renderRelatedProducts(products) {
   rail.innerHTML = products.map((p, idx) => {
     const stars = "★".repeat(Math.round(p.rating_avg)) + "☆".repeat(5 - Math.round(p.rating_avg));
     return `
-      <div class="product-card" style="scroll-snap-align: start; flex-shrink: 0; opacity: 1; transform: translateY(0);">
+      <div class="product-card fade-in-ready" style="scroll-snap-align: start; flex-shrink: 0;">
         <button class="wishlist-icon" onclick="event.preventDefault(); window.location.href='/products/${p.slug}'">❤️</button>
         <a href="/products/${p.slug}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
           <div class="product-card-img-wrapper" style="height: 180px;">
@@ -439,6 +442,8 @@ function renderRelatedProducts(products) {
       </div>
     `;
   }).join("");
+  
+  window.registerScrollReveal(rail);
 }
 
 // Rail controls helper
@@ -487,13 +492,14 @@ async function loadBundleRecommendations(pid) {
       const totalBundlePrice = currentVariant.price + data.reduce((acc, p) => acc + p.selling_price, 0);
 
       html += `
-          <div style="margin-left: 20px; display: flex; flex-direction: column; gap: 6px;">
+          <div style="margin-left: 20px; display: flex; flex-direction: column; gap: 6px;" class="fade-in-ready">
             <div style="font-size: 0.9rem; font-weight: 500;">Total Price: <span style="font-size: 1.1rem; font-weight: bold; color: var(--accent-primary);">₹${totalBundlePrice}</span></div>
             <button class="btn-cta" onclick="addBundleToCart(${pid}, ${JSON.stringify(data.map(p => p.id)).replace(/"/g, '&quot;')})" style="min-height: 36px; padding: 6px 16px; font-size: 0.85rem;">Add Bundle to Cart</button>
           </div>
         </div>
       `;
       container.innerHTML = html;
+      window.registerScrollReveal(container);
     }
   } catch (err) {
     console.error("Failed to load bundle recommendations:", err);
@@ -553,7 +559,7 @@ async function loadProductQA(pid) {
       `).join("");
 
       return `
-        <div style="padding: 20px; background: var(--glass-surface-alt); border-radius: var(--radius-card); border: 1px solid var(--glass-border);">
+        <div style="padding: 20px; background: var(--glass-surface-alt); border-radius: var(--radius-card); border: 1px solid var(--glass-border);" class="fade-in-ready">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
             <div>
               <h4 style="margin: 0; font-size: 1rem; font-family: var(--font-heading);">Q: ${q.question_text}</h4>
@@ -580,6 +586,8 @@ async function loadProductQA(pid) {
         </div>
       `;
     }).join("");
+
+    window.registerScrollReveal(container);
 
   } catch (err) {
     console.error("Failed to load Q&A list:", err);

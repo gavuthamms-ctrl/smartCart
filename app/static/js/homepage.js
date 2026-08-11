@@ -152,7 +152,7 @@ async function loadCategoriesRail() {
     container.innerHTML = categories.map(c => {
       const imgUrl = categoryImages[c.slug] || "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400&auto=format&fit=crop&q=80";
       return `
-        <a href="/products?category=${c.slug}" class="relative rounded-canvas overflow-hidden h-28 block group border border-gray-100 shadow-sm" style="text-decoration: none;">
+        <a href="/products?category=${c.slug}" class="relative rounded-canvas overflow-hidden h-28 block group border border-gray-100 shadow-sm fade-in-ready" style="text-decoration: none;">
           <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" style="background-image: url('${imgUrl}');"></div>
           <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10 flex flex-col justify-end p-3">
             <span class="text-white font-bold text-sm tracking-tight">${c.name}</span>
@@ -164,6 +164,7 @@ async function loadCategoriesRail() {
         </a>
       `;
     }).join("");
+    window.registerScrollReveal(container);
   } catch (err) {
     console.error("Failed to load categories:", err);
   }
@@ -187,6 +188,7 @@ async function loadDeals() {
     }
 
     container.innerHTML = deals.map((d, idx) => renderProductCard(d, idx)).join("");
+    window.registerScrollReveal(container);
     
     // Set up ticking countdown based on first deal's seconds remaining
     const firstDeal = deals.find(d => d.seconds_remaining > 0);
@@ -239,6 +241,7 @@ async function loadTrending() {
       return;
     }
     container.innerHTML = trending.map((t, idx) => renderProductCard(t, idx)).join("");
+    window.registerScrollReveal(container);
   } catch (err) {
     console.error("Failed to load trending:", err);
     container.innerHTML = `
@@ -298,6 +301,7 @@ async function loadTopPicks() {
       return;
     }
     container.innerHTML = picks.map((p, idx) => renderProductCard(p, idx)).join("");
+    window.registerScrollReveal(container);
   } catch (err) {
     console.error("Failed to load top picks:", err);
     container.innerHTML = `
@@ -423,7 +427,7 @@ async function loadPersonalizedRecommendations() {
     if (hasViewed) {
       recentlyViewedContainer.parentElement.style.display = "block";
       recentlyViewedContainer.innerHTML = data.recently_viewed.map((p, idx) => `
-        <div class="product-card" style="flex: 0 0 240px; transition-delay: ${idx * 50}ms;">
+        <div class="product-card fade-in-ready" style="flex: 0 0 240px; transition-delay: ${idx * 50}ms;">
           <a href="/products/${p.slug}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
             <div class="product-card-img-wrapper" style="height: 180px; display: flex; align-items: center; justify-content: center; background: var(--glass-surface-alt); border-radius: var(--radius-card); overflow: hidden;">
               <img src="${p.image_url}" alt="${p.title}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
@@ -439,11 +443,14 @@ async function loadPersonalizedRecommendations() {
     } else {
       recentlyViewedContainer.parentElement.style.display = "none";
     }
+    if (hasViewed) {
+      window.registerScrollReveal(recentlyViewedContainer);
+    }
 
     if (hasRecs) {
       recommendedContainer.parentElement.style.display = "block";
       recommendedContainer.innerHTML = data.recommended.map((p, idx) => `
-        <div class="product-card" style="flex: 0 0 240px; transition-delay: ${idx * 50}ms;">
+        <div class="product-card fade-in-ready" style="flex: 0 0 240px; transition-delay: ${idx * 50}ms;">
           <a href="/products/${p.slug}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
             <div class="product-card-img-wrapper" style="height: 180px; display: flex; align-items: center; justify-content: center; background: var(--glass-surface-alt); border-radius: var(--radius-card); overflow: hidden;">
               <img src="${p.image_url}" alt="${p.title}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
@@ -458,6 +465,9 @@ async function loadPersonalizedRecommendations() {
       `).join("");
     } else {
       recommendedContainer.parentElement.style.display = "none";
+    }
+    if (hasRecs) {
+      window.registerScrollReveal(recommendedContainer);
     }
 
   } catch (err) {

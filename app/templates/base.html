@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>document.documentElement.classList.add('js-enabled');</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Smart Cart | Premium E-Commerce Hub{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/animations.css">
   
   <!-- Tailwind CSS Playful Premium Integration -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -160,25 +162,25 @@
           </a>
           <p class="text-xs text-on-surface-variant/75 uppercase tracking-widest mt-1">E-Commerce Hub</p>
         </div>
-        <nav class="flex flex-col gap-2">
-          <a href="/" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-component text-sm font-semibold transition-all hover:bg-surface" data-path="/">
+        <nav class="flex flex-col gap-2 stagger-group" data-stagger-increment="40" data-max-stagger="200">
+          <a href="/" class="nav-btn fade-in-ready animate-fast flex items-center gap-3 px-4 py-3 rounded-component text-sm font-semibold transition-all hover:bg-surface" data-path="/">
             <span class="material-symbols-outlined">explore</span>
             <span>Discover</span>
           </a>
-          <a href="/products" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-component text-sm font-semibold transition-all hover:bg-surface" data-path="/products">
+          <a href="/products" class="nav-btn fade-in-ready animate-fast flex items-center gap-3 px-4 py-3 rounded-component text-sm font-semibold transition-all hover:bg-surface" data-path="/products">
             <span class="material-symbols-outlined">storefront</span>
             <span>Shop</span>
           </a>
-          <a href="/wishlist" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-component text-sm font-semibold transition-all hover:bg-surface" data-path="/wishlist">
+          <a href="/wishlist" class="nav-btn fade-in-ready animate-fast flex items-center gap-3 px-4 py-3 rounded-component text-sm font-semibold transition-all hover:bg-surface" data-path="/wishlist">
             <span class="material-symbols-outlined">favorite</span>
             <span>Wishlist</span>
           </a>
-          <a href="/cart" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-component text-sm font-semibold transition-all hover:bg-surface" data-path="/cart">
+          <a href="/cart" class="nav-btn fade-in-ready animate-fast flex items-center gap-3 px-4 py-3 rounded-component text-sm font-semibold transition-all hover:bg-surface" data-path="/cart">
             <span class="material-symbols-outlined">shopping_cart</span>
             <span>Cart</span>
             <span id="cart-count-badge" class="ml-auto bg-secondary text-on-surface font-extrabold text-xs px-2 py-0.5 rounded-pill">0</span>
           </a>
-          <a href="/account" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-component text-sm font-semibold transition-all hover:bg-surface" data-path="/account">
+          <a href="/account" class="nav-btn fade-in-ready animate-fast flex items-center gap-3 px-4 py-3 rounded-component text-sm font-semibold transition-all hover:bg-surface" data-path="/account">
             <span class="material-symbols-outlined">account_circle</span>
             <span>Account</span>
           </a>
@@ -186,7 +188,7 @@
       </div>
       
       <div class="mt-8 border-t border-gray-100 pt-4">
-        <a href="#" onclick="event.preventDefault(); window.showAuthModal();" class="flex items-center gap-3 px-4 py-3 rounded-component text-sm font-semibold text-on-surface-variant hover:bg-surface transition-all">
+        <a href="#" onclick="event.preventDefault(); window.showAuthModal();" class="flex items-center gap-3 px-4 py-3 rounded-component text-sm font-semibold text-on-surface-variant hover:bg-surface transition-all fade-in-ready animate-fast">
           <span class="material-symbols-outlined">login</span>
           <span>Login / Switch</span>
         </a>
@@ -197,7 +199,7 @@
     <main class="flex-1 bg-surface-container-lowest md:rounded-canvas p-6 md:p-8 flex flex-col justify-between shadow-[0px_20px_40px_rgba(0,0,0,0.04)] border border-white/40 relative">
       
       <!-- Top Action Bar -->
-      <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8">
+      <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8 fade-in-ready animate-fast">
         <!-- Logo and Actions (Logo visible on mobile, Actions visible on mobile/desktop) -->
         <div class="flex items-center justify-between w-full md:w-auto md:order-2 gap-4">
           <!-- Mobile logo -->
@@ -257,10 +259,10 @@
     </main>
   </div>
 
-  <!-- Shared Fetch API Helpers -->
   <script src="/static/js/api.js"></script>
   <script src="/static/js/nav.js"></script>
   <script src="/static/js/cart.js"></script>
+  <script src="/static/js/animations.js"></script>
 
   <!-- Navigation Active Highlighters -->
   <script>

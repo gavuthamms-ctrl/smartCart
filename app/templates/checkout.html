@@ -9,7 +9,7 @@
 {% block content %}
 <div class="checkout-layout">
   <!-- Progress Header -->
-  <div class="checkout-progress glass-panel">
+  <div class="checkout-progress glass-panel fade-in-ready">
     <div class="progress-step active" id="prog-step-1">
       <span class="step-num">1</span>
       <span>Address</span>
@@ -27,7 +27,7 @@
   </div>
 
   <!-- Left Column: Form Steps -->
-  <div class="checkout-form glass-panel">
+  <div class="checkout-form glass-panel fade-in-ready">
     <!-- Stock Warning Banner -->
     <div id="stock-warning-banner" class="glass-panel" style="display: none; background: rgba(214, 69, 69, 0.1); border: 1px solid var(--error); padding: 15px; margin-bottom: 10px; border-radius: var(--radius-card);">
       <h4 style="margin: 0 0 5px 0; color: var(--error);">⚠️ Inventory Alert</h4>
@@ -168,7 +168,7 @@
   </div>
 
   <!-- Right Column: Sticky Summary totals -->
-  <aside class="checkout-summary glass-panel">
+  <aside class="checkout-summary glass-panel fade-in-ready">
     <h3>Order Summary</h3>
     
     <div class="checkout-summary-items" id="summary-items-list">

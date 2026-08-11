@@ -278,23 +278,23 @@
       <h3 style="margin: 0 0 20px 0; font-family: var(--font-heading); font-size: 1.4rem;">Performance Dashboard</h3>
       
       <!-- Topline stat cards -->
-      <div class="stat-grid">
-        <div class="stat-card-premium">
+      <div class="stat-grid stagger-group" data-stagger-increment="50" data-max-stagger="300">
+        <div class="stat-card-premium fade-in-ready">
           <h4>Total Revenue</h4>
           <span class="val" id="stat-revenue">₹0</span>
           <span class="change" id="stat-revenue-change">0% vs last week</span>
         </div>
-        <div class="stat-card-premium color-mustard">
+        <div class="stat-card-premium color-mustard fade-in-ready">
           <h4>Items Sold</h4>
           <span class="val" id="stat-items-sold">0</span>
           <span style="font-size:0.75rem; color:var(--text-secondary);">Across paid orders</span>
         </div>
-        <div class="stat-card-premium">
+        <div class="stat-card-premium fade-in-ready">
           <h4>Delivered Orders</h4>
           <span class="val" id="stat-delivered">0</span>
           <span style="font-size:0.75rem; color:var(--text-secondary);">Completed shipments</span>
         </div>
-        <div class="stat-card-premium color-mustard">
+        <div class="stat-card-premium color-mustard fade-in-ready">
           <h4>Transit & Processing</h4>
           <span class="val" id="stat-transit">0</span>
           <span style="font-size:0.75rem; color:var(--text-secondary);">Needs fulfillment action</span>
@@ -302,22 +302,22 @@
       </div>
 
       <!-- Charts section -->
-      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 25px; margin-bottom: 25px;">
+      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 25px; margin-bottom: 25px;" class="stagger-group" data-stagger-increment="60">
         <!-- Sales trend chart -->
-        <div class="stat-card-premium" style="padding: 20px;">
+        <div class="stat-card-premium fade-in-ready" style="padding: 20px;">
           <h4 style="margin-bottom:15px;">30-Day Sales Revenue Trend</h4>
           <canvas id="salesTrendChart" style="max-height: 250px;"></canvas>
         </div>
         <!-- Category breakdown -->
-        <div class="stat-card-premium" style="padding: 20px;">
+        <div class="stat-card-premium fade-in-ready" style="padding: 20px;">
           <h4 style="margin-bottom:15px;">Category Share (Units)</h4>
           <canvas id="categoryChart" style="max-height: 220px;"></canvas>
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;" class="stagger-group" data-stagger-increment="60">
         <!-- Best sellers -->
-        <div class="stat-card-premium" style="padding: 20px;">
+        <div class="stat-card-premium fade-in-ready" style="padding: 20px;">
           <h4 style="margin-bottom:15px;">Best-Selling Products</h4>
           <div class="dense-table-container">
             <table class="dense-table" style="box-shadow:none; border:none;">
@@ -336,7 +336,7 @@
         </div>
 
         <!-- Low stock panel -->
-        <div class="stat-card-premium" style="padding: 20px;">
+        <div class="stat-card-premium fade-in-ready" style="padding: 20px;">
           <h4 style="margin-bottom:15px; color:#e74c3c;">⚠️ Low-Stock Warnings</h4>
           <div class="dense-table-container">
             <table class="dense-table" style="box-shadow:none; border:none;">
@@ -356,7 +356,7 @@
       </div>
 
       <!-- Coupon performance section -->
-      <div class="stat-card-premium" style="padding: 20px; margin-top:25px;">
+      <div class="stat-card-premium fade-in-ready" style="padding: 20px; margin-top:25px;">
         <h4 style="margin-bottom:15px;">🎫 Coupon Engine Performance</h4>
         <div class="dense-table-container">
           <table class="dense-table" style="box-shadow:none; border:none;">

@@ -8,7 +8,7 @@
   <!-- Hero Editorial Board -->
   <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <!-- Left Column: Large Editorial pick card -->
-    <div class="lg:col-span-2 relative bg-surface rounded-canvas overflow-hidden min-h-[380px] p-8 flex flex-col justify-end text-white border border-gray-100 shadow-sm" style="background-image: linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0.1)), url('https://images.unsplash.com/photo-1546868871-7041f2a55e12?q=80&w=1000&auto=format&fit=crop'); background-size: cover; background-position: center;">
+    <div class="lg:col-span-2 relative bg-surface rounded-canvas overflow-hidden min-h-[380px] p-8 flex flex-col justify-end text-white border border-gray-100 shadow-sm fade-in-ready" style="background-image: linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0.1)), url('https://images.unsplash.com/photo-1546868871-7041f2a55e12?q=80&w=1000&auto=format&fit=crop'); background-size: cover; background-position: center;">
       <div class="absolute top-8 left-8 bg-on-surface text-white text-[10px] font-bold tracking-widest px-3 py-1 rounded-pill uppercase">
         Editorial Pick
       </div>
@@ -23,8 +23,8 @@
     </div>
 
     <!-- Right Column: Stacked promo blocks -->
-    <div class="flex flex-col gap-6">
-      <div class="flex-1 bg-secondary rounded-canvas p-6 flex flex-col justify-between border border-white/20 shadow-sm text-on-surface">
+    <div class="flex flex-col gap-6 stagger-group" data-stagger-increment="60" data-max-stagger="300">
+      <div class="flex-1 bg-secondary rounded-canvas p-6 flex flex-col justify-between border border-white/20 shadow-sm text-on-surface fade-in-ready">
         <div>
           <span class="bg-white/40 text-on-surface text-[10px] font-bold px-2 py-0.5 rounded-pill uppercase tracking-wider">New Arrival</span>
           <h3 class="text-2xl font-black tracking-tight mt-2">Muted Mustard Gear</h3>
@@ -36,7 +36,7 @@
         </a>
       </div>
 
-      <div class="flex-1 bg-surface-container-lowest border border-gray-100 rounded-canvas p-6 flex flex-col justify-between shadow-sm">
+      <div class="flex-1 bg-surface-container-lowest border border-gray-100 rounded-canvas p-6 flex flex-col justify-between shadow-sm fade-in-ready">
         <div>
           <div class="flex items-center gap-2">
             <span class="bg-primary/10 text-primary text-[10px] font-bold px-2 py-0.5 rounded-pill uppercase tracking-wider">Trending</span>

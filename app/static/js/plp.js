@@ -216,18 +216,8 @@ function renderResults(data, append) {
     grid.innerHTML = cardsHtml;
   }
 
-  // Stagger reveal animations
-  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!prefersReduced) {
-    const cards = grid.querySelectorAll(".product-card");
-    cards.forEach(card => {
-      // Fade in freshly loaded cards
-      setTimeout(() => {
-        card.style.opacity = 1;
-        card.style.transform = "translateY(0)";
-      }, 50);
-    });
-  }
+  // Stagger reveal animations using unified helper
+  window.triggerAnimation(grid);
 }
 
 function renderFacets(facets) {
