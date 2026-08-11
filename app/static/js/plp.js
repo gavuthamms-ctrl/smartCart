@@ -46,11 +46,11 @@ document.addEventListener("DOMContentLoaded", () => {
 function renderProductCard(p, index = 0) {
   const isOutOfStock = !p.is_in_stock;
   const stockBadge = isOutOfStock 
-    ? `<span class="discount-badge" style="background: var(--text-secondary);">Out of Stock</span>` 
+    ? `<span class="discount-badge" style="background: var(--text-secondary); color: white; border-color: var(--text-secondary);">Out of Stock</span>` 
     : (p.discount_percent > 0 ? `<span class="discount-badge">${p.discount_percent}% OFF</span>` : "");
   
   const socialBadge = p.social_proof_label 
-    ? `<div style="font-size: 0.75rem; font-weight: bold; color: var(--accent-secondary); margin-bottom: 2px;">🔥 ${p.social_proof_label}</div>` 
+    ? `<div class="social-proof-badge">🔥 ${p.social_proof_label}</div>` 
     : "";
 
   const buyButton = isOutOfStock
@@ -61,19 +61,19 @@ function renderProductCard(p, index = 0) {
   const stars = "★".repeat(starsCount) + "☆".repeat(5 - starsCount);
 
   return `
-    <div class="product-card" style="transition-delay: ${index * 30}ms;" data-id="${p.id}">
-      <button class="wishlist-icon" onclick="event.preventDefault(); toggleWishlistStub(${p.id})">❤️</button>
+    <div class="product-card fade-in-ready" data-id="${p.id}">
       <a href="/products/${p.slug}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
         <div class="product-card-img-wrapper">
-          <img src="${p.image}" alt="${p.title}">
+          <img src="${p.image}" alt="${p.title}" onerror="this.onerror=null; this.src='/static/images/placeholder.jpg';">
+          ${socialBadge}
+          <button class="wishlist-icon" onclick="event.preventDefault(); event.stopPropagation(); toggleWishlistStub(${p.id})">❤️</button>
         </div>
-        ${socialBadge}
-        <h4 style="margin: 0; font-size: 0.95rem; font-family: var(--font-body); font-weight: 600; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+        <h4 class="product-title">
           ${p.title}
         </h4>
-        <div class="rating">
+        <div class="rating-row">
           <span>${stars}</span>
-          <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: normal;">(${p.rating_count})</span>
+          <span class="rating-count">(${p.rating_count})</span>
         </div>
         <div class="price-row">
           <span class="price-selling">₹${p.selling_price}</span>

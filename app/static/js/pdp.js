@@ -422,22 +422,43 @@ function renderRelatedProducts(products) {
   
   // Re-use renderProductCard from PLP logic or construct locally
   rail.innerHTML = products.map((p, idx) => {
-    const stars = "★".repeat(Math.round(p.rating_avg)) + "☆".repeat(5 - Math.round(p.rating_avg));
+    const isOutOfStock = !p.is_in_stock;
+    const stockBadge = isOutOfStock 
+      ? `<span class="discount-badge" style="background: var(--text-secondary); color: white; border-color: var(--text-secondary);">Out of Stock</span>` 
+      : (p.discount_percent > 0 ? `<span class="discount-badge">${p.discount_percent}% OFF</span>` : "");
+    
+    const socialBadge = p.social_proof_label 
+      ? `<div class="social-proof-badge">🔥 ${p.social_proof_label}</div>` 
+      : "";
+
+    const buyButton = isOutOfStock
+      ? `<button class="btn-cta" style="background: var(--text-secondary); cursor: not-allowed;" disabled>Sold Out</button>`
+      : `<button class="btn-cta" onclick="event.preventDefault(); window.location.href='/products/${p.slug}'">Add to Cart</button>`;
+
+    const starsCount = Math.max(0, Math.min(5, Math.round(p.rating_avg || 0)));
+    const stars = "★".repeat(starsCount) + "☆".repeat(5 - starsCount);
+
     return `
-      <div class="product-card fade-in-ready" style="scroll-snap-align: start; flex-shrink: 0;">
-        <button class="wishlist-icon" onclick="event.preventDefault(); window.location.href='/products/${p.slug}'">❤️</button>
+      <div class="product-card fade-in-ready" style="scroll-snap-align: start; flex-shrink: 0;" data-id="${p.id}">
         <a href="/products/${p.slug}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
-          <div class="product-card-img-wrapper" style="height: 180px;">
-            <img src="${p.image}" alt="${p.title}" style="max-height: 100%; object-fit: contain;">
+          <div class="product-card-img-wrapper">
+            <img src="${p.image}" alt="${p.title}" onerror="this.onerror=null; this.src='/static/images/placeholder.jpg';">
+            ${socialBadge}
+            <button class="wishlist-icon" onclick="event.preventDefault(); event.stopPropagation(); window.location.href='/products/${p.slug}'">❤️</button>
           </div>
-          <h4 style="margin: 0; font-size: 0.9rem; font-weight: bold; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+          <h4 class="product-title">
             ${p.title}
           </h4>
-          <div style="color: var(--rating-gold); font-size: 0.75rem;">${stars}</div>
-          <div class="price-row" style="margin-top: auto;">
-            <span class="price-selling" style="font-weight: bold;">₹${p.selling_price}</span>
-            ${p.mrp > p.selling_price ? `<span class="price-mrp" style="text-decoration: line-through; font-size: 0.75rem; color: var(--text-secondary); margin-left: 5px;">₹${p.mrp}</span>` : ""}
+          <div class="rating-row">
+            <span>${stars}</span>
+            <span class="rating-count">(${p.rating_count || 0})</span>
           </div>
+          <div class="price-row">
+            <span class="price-selling">₹${p.selling_price}</span>
+            ${p.mrp > p.selling_price ? `<span class="price-mrp">₹${p.mrp}</span>` : ""}
+            ${stockBadge}
+          </div>
+          ${buyButton}
         </a>
       </div>
     `;

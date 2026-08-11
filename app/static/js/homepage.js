@@ -21,11 +21,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 function renderProductCard(p, index = 0) {
   const isOutOfStock = !p.is_in_stock;
   const stockBadge = isOutOfStock 
-    ? `<span class="discount-badge" style="background: var(--text-secondary);">Out of Stock</span>` 
+    ? `<span class="discount-badge" style="background: var(--text-secondary); color: white; border-color: var(--text-secondary);">Out of Stock</span>` 
     : (p.discount_percent > 0 ? `<span class="discount-badge">${p.discount_percent}% OFF</span>` : "");
   
   const socialBadge = p.social_proof_label 
-    ? `<div style="font-size: 0.75rem; font-weight: bold; color: var(--accent-secondary); margin-bottom: 2px;">🔥 ${p.social_proof_label}</div>` 
+    ? `<div class="social-proof-badge">🔥 ${p.social_proof_label}</div>` 
     : "";
 
   const buyButton = isOutOfStock
@@ -36,19 +36,19 @@ function renderProductCard(p, index = 0) {
   const stars = "★".repeat(starsCount) + "☆".repeat(5 - starsCount);
 
   return `
-    <div class="product-card" style="transition-delay: ${index * 50}ms;" data-id="${p.id}">
-      <button class="wishlist-icon" onclick="event.preventDefault(); toggleWishlistStub(${p.id})">❤️</button>
+    <div class="product-card fade-in-ready" data-id="${p.id}">
       <a href="/products/${p.slug}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
         <div class="product-card-img-wrapper">
-          <img src="${p.image}" alt="${p.title}">
+          <img src="${p.image}" alt="${p.title}" onerror="this.onerror=null; this.src='/static/images/placeholder.jpg';">
+          ${socialBadge}
+          <button class="wishlist-icon" onclick="event.preventDefault(); event.stopPropagation(); toggleWishlistStub(${p.id})">❤️</button>
         </div>
-        ${socialBadge}
-        <h4 style="margin: 0; font-size: 0.95rem; font-family: var(--font-body); font-weight: 600; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+        <h4 class="product-title">
           ${p.title}
         </h4>
-        <div class="rating">
+        <div class="rating-row">
           <span>${stars}</span>
-          <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: normal;">(${p.rating_count})</span>
+          <span class="rating-count">(${p.rating_count})</span>
         </div>
         <div class="price-row">
           <span class="price-selling">₹${p.selling_price}</span>
@@ -426,20 +426,10 @@ async function loadPersonalizedRecommendations() {
 
     if (hasViewed) {
       recentlyViewedContainer.parentElement.style.display = "block";
-      recentlyViewedContainer.innerHTML = data.recently_viewed.map((p, idx) => `
-        <div class="product-card fade-in-ready" style="flex: 0 0 240px; transition-delay: ${idx * 50}ms;">
-          <a href="/products/${p.slug}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
-            <div class="product-card-img-wrapper" style="height: 180px; display: flex; align-items: center; justify-content: center; background: var(--glass-surface-alt); border-radius: var(--radius-card); overflow: hidden;">
-              <img src="${p.image_url}" alt="${p.title}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
-            </div>
-            <h4 style="margin: 5px 0 0 0; font-size: 0.9rem; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">${p.title}</h4>
-            <div class="price-row" style="margin-top: auto; display: flex; align-items: center; gap: 8px;">
-              <span class="price-selling" style="font-weight: bold; color: var(--text-primary);">₹${p.selling_price}</span>
-              ${p.discount_percent > 0 ? `<span class="discount-badge" style="font-size: 0.75rem; background: var(--accent-secondary); color: var(--text-primary); padding: 2px 6px; border-radius: 4px;">${p.discount_percent}% OFF</span>` : ""}
-            </div>
-          </a>
-        </div>
-      `).join("");
+      recentlyViewedContainer.innerHTML = data.recently_viewed.map((p, idx) => {
+        const mapped = { ...p, image: p.image_url || p.image, is_in_stock: p.is_in_stock ?? true };
+        return renderProductCard(mapped, idx);
+      }).join("");
     } else {
       recentlyViewedContainer.parentElement.style.display = "none";
     }
@@ -449,20 +439,10 @@ async function loadPersonalizedRecommendations() {
 
     if (hasRecs) {
       recommendedContainer.parentElement.style.display = "block";
-      recommendedContainer.innerHTML = data.recommended.map((p, idx) => `
-        <div class="product-card fade-in-ready" style="flex: 0 0 240px; transition-delay: ${idx * 50}ms;">
-          <a href="/products/${p.slug}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
-            <div class="product-card-img-wrapper" style="height: 180px; display: flex; align-items: center; justify-content: center; background: var(--glass-surface-alt); border-radius: var(--radius-card); overflow: hidden;">
-              <img src="${p.image_url}" alt="${p.title}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
-            </div>
-            <h4 style="margin: 5px 0 0 0; font-size: 0.9rem; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">${p.title}</h4>
-            <div class="price-row" style="margin-top: auto; display: flex; align-items: center; gap: 8px;">
-              <span class="price-selling" style="font-weight: bold; color: var(--text-primary);">₹${p.selling_price}</span>
-              ${p.discount_percent > 0 ? `<span class="discount-badge" style="font-size: 0.75rem; background: var(--accent-secondary); color: var(--text-primary); padding: 2px 6px; border-radius: 4px;">${p.discount_percent}% OFF</span>` : ""}
-            </div>
-          </a>
-        </div>
-      `).join("");
+      recommendedContainer.innerHTML = data.recommended.map((p, idx) => {
+        const mapped = { ...p, image: p.image_url || p.image, is_in_stock: p.is_in_stock ?? true };
+        return renderProductCard(mapped, idx);
+      }).join("");
     } else {
       recommendedContainer.parentElement.style.display = "none";
     }

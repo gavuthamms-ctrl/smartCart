@@ -34,8 +34,8 @@ PRODUCT_IMAGES = {
         "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?w=600&auto=format&fit=crop&q=60"
     ],
     "accessories": [
-        "https://images.unsplash.com/photo-1601524909162-be87252be298?w=600&auto=format&fit=crop&q=60",
-        "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=600&auto=format&fit=crop&q=60"
+        "https://images.unsplash.com/photo-1588508065123-287b28e013da?w=600&auto=format&fit=crop&q=60",
+        "https://images.unsplash.com/photo-1629131726617-67deec5c735d?w=600&auto=format&fit=crop&q=60"
     ]
 }
 

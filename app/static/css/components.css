@@ -211,6 +211,8 @@ footer.glass-panel {
    ========================================== */
 .product-card {
   width: 240px;
+  height: 410px;
+  min-height: 410px;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -232,18 +234,21 @@ footer.glass-panel {
 .product-card-img-wrapper {
   width: 100%;
   height: 160px;
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   background: white;
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  border: 1px solid rgba(0, 0, 0, 0.03);
 }
 
 .product-card-img-wrapper img {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  aspect-ratio: 1/1;
   transition: transform 300ms ease;
 }
 
@@ -251,65 +256,113 @@ footer.glass-panel {
   transform: scale(1.05);
 }
 
+/* Wishlist Heart Icon */
 .product-card .wishlist-icon {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  background: rgba(255, 255, 255, 0.8);
-  border: none;
+  top: 8px;
+  right: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--glass-border);
   border-radius: 50%;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   z-index: 5;
-  transition: transform 150ms ease;
-  font-size: 0.9rem;
+  transition: transform 150ms ease, background-color 150ms ease;
+  font-size: 0.8rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
 
 .product-card .wishlist-icon:hover {
   transform: scale(1.1);
 }
 
+/* Social Proof Badge */
+.product-card .social-proof-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(26, 27, 35, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffaa00; /* gold-orange flame color */
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 4px;
+  z-index: 5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+  pointer-events: none;
+}
+
+/* Title Slot (Fixed 2 lines) */
+.product-card .product-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: var(--text-primary);
+  line-height: 1.35;
+  height: 2.7em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
+}
+
+/* Rating Slot (Fixed height) */
+.product-card .rating-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 16px;
+  font-size: 0.75rem;
+  color: var(--rating-gold);
+  font-weight: 700;
+}
+
+.product-card .rating-count {
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+/* Price Row Slot */
 .product-card .price-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
-  margin-top: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  width: 100%;
+  height: 22px;
+}
+
+.product-card .price-selling {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
 }
 
 .product-card .price-mrp {
   text-decoration: line-through;
   color: var(--text-secondary);
-  font-family: var(--font-price);
-  font-size: 0.85rem;
-}
-
-.product-card .price-selling {
-  color: var(--text-primary);
-  font-family: var(--font-price);
-  font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 0.8rem;
 }
 
 .product-card .discount-badge {
-  background: var(--accent-primary);
-  color: #fff;
-  border-radius: var(--radius-pill);
-  padding: 2px 10px;
-  font-size: 0.75rem;
-  font-weight: bold;
-}
-
-.product-card .rating {
-  color: var(--rating-gold);
-  font-size: 0.85rem;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  font-weight: 600;
+  background: rgba(231, 76, 60, 0.1);
+  color: #e74c3c;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  border: 1px solid rgba(231, 76, 60, 0.2);
 }
 
 /* ==========================================
