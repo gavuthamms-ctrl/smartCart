@@ -57,7 +57,8 @@ function renderProductCard(p, index = 0) {
     ? `<button class="btn-cta" style="background: var(--text-secondary); cursor: not-allowed;" disabled>Sold Out</button>`
     : `<button class="btn-cta" onclick="event.preventDefault(); addToCartStub(${p.id})">Add to Cart</button>`;
 
-  const stars = "★".repeat(Math.round(p.rating_avg)) + "☆".repeat(5 - Math.round(p.rating_avg));
+  const starsCount = Math.max(0, Math.min(5, Math.round(p.rating_avg || 0)));
+  const stars = "★".repeat(starsCount) + "☆".repeat(5 - starsCount);
 
   return `
     <div class="product-card" style="transition-delay: ${index * 30}ms;" data-id="${p.id}">

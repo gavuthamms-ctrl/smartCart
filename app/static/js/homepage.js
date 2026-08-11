@@ -32,7 +32,8 @@ function renderProductCard(p, index = 0) {
     ? `<button class="btn-cta" style="background: var(--text-secondary); cursor: not-allowed;" disabled>Sold Out</button>`
     : `<button class="btn-cta" onclick="event.preventDefault(); addToCartStub(${p.id})">Add to Cart</button>`;
 
-  const stars = "★".repeat(Math.round(p.rating_avg)) + "☆".repeat(5 - Math.round(p.rating_avg));
+  const starsCount = Math.max(0, Math.min(5, Math.round(p.rating_avg || 0)));
+  const stars = "★".repeat(starsCount) + "☆".repeat(5 - starsCount);
 
   return `
     <div class="product-card" style="transition-delay: ${index * 50}ms;" data-id="${p.id}">
@@ -89,6 +90,7 @@ function initScrollReveal() {
 // ==========================================
 async function loadHeroSlides() {
   const container = document.getElementById("hero-slides-container");
+  if (!container) return;
   try {
     const slides = await window.API.getJSON("/api/homepage/hero");
     if (!slides || slides.length === 0) {
@@ -138,6 +140,7 @@ window.scrollHero = (dir) => {
 
 async function loadCategoriesRail() {
   const container = document.getElementById("category-chips-container");
+  if (!container) return;
   try {
     const categories = await window.API.getJSON("/api/categories");
     const categoryImages = {
@@ -168,6 +171,7 @@ async function loadCategoriesRail() {
 
 async function loadDeals() {
   const container = document.getElementById("deal-cards");
+  if (!container) return;
   try {
     const deals = await window.API.getJSON("/api/homepage/deal-of-the-day");
     if (!deals || deals.length === 0) {
@@ -201,6 +205,7 @@ async function loadDeals() {
 
 function startCountdown(seconds) {
   const timerSpan = document.getElementById("global-deal-timer");
+  if (!timerSpan) return;
   let timeLeft = seconds;
 
   const interval = setInterval(() => {
@@ -221,6 +226,7 @@ function startCountdown(seconds) {
 
 async function loadTrending() {
   const container = document.getElementById("trending-cards");
+  if (!container) return;
   try {
     const trending = await window.API.getJSON("/api/homepage/trending");
     if (!trending || trending.length === 0) {
@@ -245,6 +251,7 @@ async function loadTrending() {
 
 async function loadFeatureBanner() {
   const banner = document.getElementById("feature-banner");
+  if (!banner) return;
   try {
     const feature = await window.API.getJSON("/api/homepage/feature");
     if (!feature) {
@@ -278,6 +285,7 @@ async function loadFeatureBanner() {
 
 async function loadTopPicks() {
   const container = document.getElementById("picks-grid-container");
+  if (!container) return;
   try {
     const picks = await window.API.getJSON("/api/homepage/top-picks");
     if (!picks || picks.length === 0) {
@@ -302,6 +310,7 @@ async function loadTopPicks() {
 
 async function loadTrustReviews() {
   const container = document.getElementById("reviews-cards");
+  if (!container) return;
   try {
     const reviews = await window.API.getJSON("/api/homepage/trust-reviews");
     if (!reviews || reviews.length === 0) {
@@ -314,7 +323,8 @@ async function loadTrustReviews() {
       return;
     }
     container.innerHTML = reviews.map(r => {
-      const stars = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
+      const starsCount = Math.max(0, Math.min(5, Math.round(r.rating || 0)));
+      const stars = "★".repeat(starsCount) + "☆".repeat(5 - starsCount);
       return `
         <div class="review-card">
           <div class="review-card-header">
