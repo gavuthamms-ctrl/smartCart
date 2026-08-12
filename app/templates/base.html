@@ -3,13 +3,17 @@
 <head>
   <script>
     document.documentElement.classList.add('js-enabled');
-    (function() {
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (localStorage.getItem("smartcart_intro_seen") === "true" || reducedMotion) {
-        document.documentElement.classList.add("intro-skipped");
+    (function () {
+      var SEEN_KEY = 'smartcart_intro_seen';
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var alreadySeen = false;
+      try { alreadySeen = localStorage.getItem(SEEN_KEY) === 'true'; } catch (e) {}
+      if (alreadySeen || reducedMotion) {
+        document.write('<style>#intro-overlay { display: none !important; }</style>');
       }
     })();
   </script>
+  <script src="/static/js/intro.js" defer></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Smart Cart | Premium E-Commerce Hub{% endblock %}</title>
@@ -85,23 +89,16 @@
 <body class="text-on-surface min-h-screen flex flex-col justify-between pb-16 md:pb-0">
   <!-- Page Loader Intro Overlay -->
   <div id="intro-overlay" class="intro-overlay">
-    <video
-      id="intro-video"
-      autoplay
-      muted
-      playsinline
-      preload="auto"
-    >
-      <source src="/static/video/intro.webm" type="video/webm">
-      <source src="/static/video/intro.mp4" type="video/mp4">
+    <video id="intro-video" autoplay muted playsinline preload="auto">
+      <source src="/static/video/intro-mobile.webm" type="video/webm" media="(max-width: 767px)">
+      <source src="/static/video/intro-mobile.mp4" type="video/mp4" media="(max-width: 767px)">
+      <source src="/static/video/intro-desktop.webm" type="video/webm">
+      <source src="/static/video/intro-desktop.mp4" type="video/mp4">
     </video>
     <button id="intro-skip" class="intro-skip" aria-label="Skip intro">Skip</button>
   </div>
-  <!-- Fallback noscript to hide overlay when JS is disabled -->
   <noscript>
-    <style>
-      .intro-overlay { display: none !important; }
-    </style>
+    <style>#intro-overlay { display: none !important; }</style>
   </noscript>
 
   <!-- Scroll Progress Indicator -->
@@ -294,7 +291,6 @@
   <script src="/static/js/nav.js"></script>
   <script src="/static/js/cart.js"></script>
   <script src="/static/js/animations.js"></script>
-  <script src="/static/js/intro.js"></script>
 
   <!-- Navigation Active Highlighters -->
   <script>

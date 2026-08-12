@@ -1,44 +1,37 @@
-// Smart Cart Logo Intro Video controller
-document.addEventListener("DOMContentLoaded", () => {
-  const overlay = document.getElementById("intro-overlay");
-  const video = document.getElementById("intro-video");
-  const skipBtn = document.getElementById("intro-skip");
+(function () {
+  var SEEN_KEY = 'smartcart_intro_seen';
+  var overlay = document.getElementById('intro-overlay');
+  var video = document.getElementById('intro-video');
+  var skipBtn = document.getElementById('intro-skip');
 
-  if (!overlay) return;
+  if (!overlay || !video || !skipBtn) return;
 
-  // Function to dismiss overlay with transition
-  function dismissIntro() {
-    localStorage.setItem("smartcart_intro_seen", "true");
-    overlay.classList.add("fade-out");
-    
-    // Pause video to free resources
-    if (video) {
-      try {
-        video.pause();
-      } catch (e) {}
-    }
-
-    // Remove from DOM after transition completes
-    setTimeout(() => {
-      overlay.remove();
-    }, 300);
+  function alreadySeen() {
+    try { return localStorage.getItem(SEEN_KEY) === 'true'; }
+    catch (e) { return false; }
   }
 
-  // Dismiss on video end
-  if (video) {
-    video.addEventListener("ended", dismissIntro);
-    // Safety fallback: if video fails to load or play, allow skip/dismiss
-    video.addEventListener("error", dismissIntro);
+  function markSeen() {
+    try { localStorage.setItem(SEEN_KEY, 'true'); } catch (e) {}
   }
 
-  // Dismiss on skip button click
-  if (skipBtn) {
-    skipBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      dismissIntro();
-    });
+  function dismiss() {
+    markSeen();
+    overlay.classList.add('fade-out');
+    setTimeout(function () {
+      overlay.style.display = 'none';
+      video.pause();
+    }, 320);
   }
 
-  // Dismiss on clicking anywhere on the overlay
-  overlay.addEventListener("click", dismissIntro);
-});
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (alreadySeen() || reducedMotion) {
+    overlay.style.display = 'none';
+    return;
+  }
+
+  video.addEventListener('ended', dismiss);
+  skipBtn.addEventListener('click', dismiss);
+  overlay.addEventListener('click', dismiss);
+})();
