@@ -127,10 +127,13 @@
       <h3 class="text-2xl font-black tracking-tight text-on-surface">Subscribe to Soundbytes</h3>
       <p class="text-sm text-on-surface-variant mt-2">Get priority access to limited edition dropships, flash sales, and early pricing updates.</p>
     </div>
-    <form id="newsletter-form" onsubmit="handleSubscribe(event)" class="w-full md:w-auto flex flex-col sm:flex-row gap-3">
-      <input type="email" id="subscriber-email" placeholder="Enter email address" required class="px-4 py-3 border border-gray-200 rounded-pill text-sm focus:outline-none focus:border-primary w-full md:w-[280px]">
-      <button type="submit" class="bg-primary text-white px-6 py-3 rounded-pill font-bold hover:bg-primary/95 transition-all text-sm shadow-md">Join Now</button>
-    </form>
+    <div class="w-full md:w-auto flex flex-col gap-2">
+      <form id="newsletter-form" onsubmit="handleSubscribe(event)" class="w-full md:w-auto flex flex-col sm:flex-row gap-3">
+        <input type="email" id="subscriber-email" placeholder="Enter email address" required class="px-4 py-3 border border-gray-200 rounded-pill text-sm focus:outline-none focus:border-primary w-full md:w-[280px]">
+        <button type="submit" class="bg-primary text-white px-6 py-3 rounded-pill font-bold hover:bg-primary/95 transition-all text-sm shadow-md">Join Now</button>
+      </form>
+      <p id="subscription-status" class="text-xs font-semibold mt-1 px-4"></p>
+    </div>
   </section>
 
 </div>
