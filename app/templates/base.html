@@ -1,7 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>document.documentElement.classList.add('js-enabled');</script>
+  <script>
+    document.documentElement.classList.add('js-enabled');
+    (function() {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (localStorage.getItem("smartcart_intro_seen") === "true" || reducedMotion) {
+        document.documentElement.classList.add("intro-skipped");
+      }
+    })();
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Smart Cart | Premium E-Commerce Hub{% endblock %}</title>
@@ -75,6 +83,27 @@
   {% block extra_css %}{% endblock %}
 </head>
 <body class="text-on-surface min-h-screen flex flex-col justify-between pb-16 md:pb-0">
+  <!-- Page Loader Intro Overlay -->
+  <div id="intro-overlay" class="intro-overlay">
+    <video
+      id="intro-video"
+      autoplay
+      muted
+      playsinline
+      preload="auto"
+    >
+      <source src="/static/video/intro.webm" type="video/webm">
+      <source src="/static/video/intro.mp4" type="video/mp4">
+    </video>
+    <button id="intro-skip" class="intro-skip" aria-label="Skip intro">Skip</button>
+  </div>
+  <!-- Fallback noscript to hide overlay when JS is disabled -->
+  <noscript>
+    <style>
+      .intro-overlay { display: none !important; }
+    </style>
+  </noscript>
+
   <!-- Scroll Progress Indicator -->
   <div id="scroll-progress-bar" class="fixed top-0 left-0 h-[2px] bg-primary z-[2000] w-0 transition-all duration-75 ease-out"></div>
 
@@ -265,6 +294,7 @@
   <script src="/static/js/nav.js"></script>
   <script src="/static/js/cart.js"></script>
   <script src="/static/js/animations.js"></script>
+  <script src="/static/js/intro.js"></script>
 
   <!-- Navigation Active Highlighters -->
   <script>
