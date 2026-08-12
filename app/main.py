@@ -52,8 +52,15 @@ def startup_populate_db():
         db.close()
 
 
-# Mount static folder
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
+# FastAPI static file serving — set explicit cache headers for /static/video/*
+class CachedStaticFiles(StaticFiles):
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        if path.startswith("video/"):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+app.mount("/static", CachedStaticFiles(directory="app/static"), name="static")
 
 # Register Routers
 app.include_router(auth.router)
