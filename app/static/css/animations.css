@@ -20,8 +20,229 @@
   }
 
   /* Trigger class to activate the CSS transition */
+  /* Trigger class to activate the CSS transition */
   .js-enabled .fade-in-ready.in-view {
     opacity: 1;
     transform: translateY(0);
   }
+  
+  /* Product Card Hover - scales image subtly and materializes badges/icons */
+  @media (hover: hover) and (pointer: fine) {
+    .product-card {
+      transition: transform var(--duration-t3) var(--ease-premium), box-shadow var(--duration-t3) var(--ease-premium);
+    }
+    .product-card .wishlist-icon,
+    .product-card .social-proof-badge {
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity var(--duration-t2) var(--ease-premium), transform var(--duration-t2) var(--ease-premium), background-color var(--duration-t2) var(--ease-premium);
+    }
+    .product-card:hover .wishlist-icon,
+    .product-card:hover .social-proof-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .product-card-img-wrapper img {
+      transition: transform var(--duration-t1) var(--ease-premium) !important;
+    }
+    .product-card:hover .product-card-img-wrapper img {
+      transform: scale(1.04) !important;
+    }
+  }
+
+  /* CTA Buttons hover background luminance shift and arrow nudge */
+  .btn-cta {
+    transition: background-color var(--duration-t2) var(--ease-premium), transform var(--duration-t2) var(--ease-premium), box-shadow var(--duration-t2) var(--ease-premium) !important;
+  }
+  .btn-cta:hover {
+    background-color: #2b4ec7 !important; /* ~8% darker luminance shift */
+    transform: translateY(-1px) !important;
+  }
+  .btn-cta .material-symbols-outlined {
+    transition: transform var(--duration-t2) var(--ease-premium);
+  }
+  .btn-cta:hover .material-symbols-outlined {
+    transform: translateX(4px);
+  }
+  
+  /* Navigation animated underline */
+  .nav-btn, .nav-btn-mobile {
+    position: relative;
+  }
+  .nav-link-animated {
+    position: relative;
+    display: inline-block;
+  }
+  .nav-link-animated::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: var(--accent-primary);
+    transition: width 250ms var(--ease-premium);
+  }
+  .nav-link-animated:hover::after {
+    width: 100%;
+  }
+
+  /* Price/stepper Roll-up/down transitions */
+  .roll-container {
+    display: inline-block;
+    vertical-align: bottom;
+    overflow: hidden;
+    height: 1.2em;
+    position: relative;
+  }
+  .roll-inner {
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--duration-t3) var(--ease-premium);
+    transform: translateY(0);
+  }
+  .roll-inner.roll-active {
+    transform: translateY(-50%);
+  }
+  .roll-item {
+    height: 1.2em;
+    line-height: 1.2em;
+    display: block;
+  }
+
+  /* Highlight Flash backdrop */
+  @keyframes highlight-flash-anim {
+    0% {
+      background-color: rgba(59, 95, 224, 0.12);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+  .highlight-flash {
+    animation: highlight-flash-anim 400ms var(--ease-premium) !important;
+  }
+
+  /* Shake input on promo errors */
+  @keyframes horizontal-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    50% { transform: translateX(3px); }
+    75% { transform: translateX(-3px); }
+  }
+  .shake-input {
+    animation: horizontal-shake 300ms var(--ease-premium);
+  }
+
+  /* Cart Row Collapse */
+  .cart-item-row {
+    transition: height var(--duration-t3) var(--ease-premium), opacity var(--duration-t3) var(--ease-premium), padding var(--duration-t3) var(--ease-premium), margin var(--duration-t3) var(--ease-premium);
+    overflow: hidden;
+  }
+  .cart-item-row.collapsing {
+    height: 0 !important;
+    opacity: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    border: none !important;
+  }
+
+  /* Skeletons */
+  @keyframes skeleton-shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+  .skeleton {
+    background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite linear;
+    border-radius: 12px;
+  }
 }
+
+/* Color Swatches Rings draw-in */
+.color-swatch {
+  position: relative;
+  transition: transform 150ms var(--ease-premium), box-shadow 150ms var(--ease-premium);
+}
+.color-swatch::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  border: 2px solid var(--accent-primary);
+  border-radius: 50%;
+  transform: scale(0.6);
+  opacity: 0;
+  transition: transform 250ms var(--ease-premium), opacity 250ms var(--ease-premium);
+  pointer-events: none;
+}
+.color-swatch.active::after {
+  transform: scale(1);
+  opacity: 1;
+}
+.color-swatch.active {
+  box-shadow: none !important; /* Override static shadow */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Page Exit Animation */
+  body.page-exiting main {
+    opacity: 0.4 !important;
+    transform: translateY(8px) !important;
+    transition: opacity 200ms var(--ease-premium), transform 200ms var(--ease-premium) !important;
+  }
+
+  /* Self-Hiding Header */
+  header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 40 !important;
+    transition: transform 300ms var(--ease-premium) !important;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    margin-top: -10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  header.nav-hidden {
+    transform: translateY(-120%) !important;
+  }
+
+  /* Cart Pulse Animation */
+  @keyframes cart-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  .pulse-active {
+    animation: cart-pulse 300ms var(--ease-premium) !important;
+  }
+
+  /* Badge Scale In */
+  @keyframes scale-in {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .scale-in-active {
+    animation: scale-in 200ms var(--ease-premium) !important;
+  }
+
+  /* PDP Main Image Cross-fade */
+  #pdp-main-img {
+    transition: opacity 200ms var(--ease-premium) !important;
+  }
+  #pdp-main-img.fade-out {
+    opacity: 0 !important;
+  }
+}
+
+

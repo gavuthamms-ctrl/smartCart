@@ -27,21 +27,21 @@ function renderProductCard(p, index = 0) {
   const socialBadge = p.social_proof_label 
     ? `<div class="social-proof-badge">🔥 ${p.social_proof_label}</div>` 
     : "";
-
+ 
   const buyButton = isOutOfStock
     ? `<button class="btn-cta" style="background: var(--text-secondary); cursor: not-allowed;" disabled>Sold Out</button>`
-    : `<button class="btn-cta" onclick="event.preventDefault(); addToCartStub(${p.id})">Add to Cart</button>`;
-
+    : `<button class="btn-cta btn-magnetic" onclick="event.preventDefault(); window.addToCartStub(${p.id}, '${p.slug}', this)">Add to Cart</button>`;
+ 
   const starsCount = Math.max(0, Math.min(5, Math.round(p.rating_avg || 0)));
   const stars = "★".repeat(starsCount) + "☆".repeat(5 - starsCount);
-
+ 
   return `
     <div class="product-card fade-in-ready" data-id="${p.id}">
       <a href="/products/${p.slug}" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; gap: 8px;">
         <div class="product-card-img-wrapper">
           <img src="${p.image}" alt="${p.title}" onerror="this.onerror=null; this.src='/static/images/placeholder.jpg';">
           ${socialBadge}
-          <button class="wishlist-icon" onclick="event.preventDefault(); event.stopPropagation(); toggleWishlistStub(${p.id})">❤️</button>
+          <button class="wishlist-icon" onclick="event.preventDefault(); event.stopPropagation(); window.toggleWishlistStub(${p.id}, this)">❤️</button>
         </div>
         <h4 class="product-title">
           ${p.title}
@@ -397,12 +397,39 @@ window.handleSubscribe = async (e) => {
 // ==========================================
 // INTERACTIVE STUBS (Add to Cart / Wishlist)
 // ==========================================
-window.addToCartStub = (id) => {
-  console.log(`Add to Cart Clicked for Product ID: ${id}. Real logic wired in Module 4.`);
+window.addToCartStub = async (productId, slug, triggerBtn) => {
+  try {
+    const product = await window.API.getJSON(`/api/products/${slug}`);
+    if (product && product.variants && product.variants.length > 0) {
+      const inStockVariant = product.variants.find(v => v.stock_qty > 0) || product.variants[0];
+      await window.Cart.addToCart(product.id, inStockVariant.id, 1, false, triggerBtn);
+    } else {
+      alert("This product is currently out of stock or has no variants.");
+    }
+  } catch (err) {
+    console.error("Failed to add to cart:", err);
+    alert(err.message || "Failed to add to cart.");
+  }
 };
 
-window.toggleWishlistStub = (id) => {
-  console.log(`Wishlist Toggle Clicked for Product ID: ${id}. Real logic wired in Module 4.`);
+window.toggleWishlistStub = async (productId, btnEl) => {
+  try {
+    const list = await window.API.getJSON("/api/wishlist");
+    const isWishlisted = list.some(item => item.id === productId);
+    if (isWishlisted) {
+      await window.API.deleteJSON(`/api/wishlist/${productId}`);
+      if (btnEl) btnEl.style.color = "";
+    } else {
+      await window.API.postJSON("/api/wishlist", { product_id: productId });
+      if (btnEl) btnEl.style.color = "red";
+    }
+  } catch (err) {
+    if (err.status === 401 || err.message.includes("log in")) {
+      window.showAuthModal();
+    } else {
+      console.error("Wishlist action error:", err);
+    }
+  }
 };
 
 async function loadPersonalizedRecommendations() {

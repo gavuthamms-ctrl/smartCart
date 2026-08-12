@@ -12,6 +12,16 @@
   <span class="text-gray-800" id="pdp-breadcrumb-title">Product</span>
 </div>
 
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8" id="pdp-skeleton">
+  <div class="lg:col-span-2 space-y-6">
+    <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm flex flex-col items-center skeleton" style="height: 400px; opacity: 0.85;"></div>
+    <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm skeleton" style="height: 200px; opacity: 0.85;"></div>
+  </div>
+  <aside class="space-y-6 lg:h-fit">
+    <div class="bg-white border border-gray-100 rounded-canvas p-6 shadow-sm flex flex-col gap-4 skeleton" style="height: 500px; opacity: 0.85;"></div>
+  </aside>
+</div>
+
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8" id="pdp-container" style="display: none;">
   <!-- Left Column: Product gallery and details tabs -->
   <div class="lg:col-span-2 space-y-6">
@@ -95,7 +105,7 @@
       <div class="border-t border-gray-100 pt-4 flex flex-col gap-3">
         <div id="pdp-stock-status" class="text-xs font-bold text-primary">In Stock</div>
         <div id="pdp-action-buttons" class="flex gap-2 w-full">
-          <button class="flex-1 bg-primary text-white py-3 rounded-pill font-bold hover:bg-primary/95 transition-all text-xs" onclick="handleAddToCartClick()">Add to Cart</button>
+          <button class="flex-1 bg-primary text-white py-3 rounded-pill font-bold hover:bg-primary/95 transition-all text-xs btn-magnetic" onclick="handleAddToCartClick(event)">Add to Cart</button>
           <button class="flex-1 bg-surface border border-gray-200 text-on-surface py-3 rounded-pill font-bold hover:bg-gray-100 transition-all text-xs" onclick="handleBuyNowClick()">Buy Now</button>
         </div>
         <button class="w-full flex items-center justify-center gap-2 border border-gray-200 py-3 rounded-pill font-bold text-xs hover:bg-gray-50 transition-all" onclick="handlePdpWishlistClick()" id="pdp-wishlist-btn">

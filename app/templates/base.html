@@ -75,6 +75,8 @@
   {% block extra_css %}{% endblock %}
 </head>
 <body class="text-on-surface min-h-screen flex flex-col justify-between pb-16 md:pb-0">
+  <!-- Scroll Progress Indicator -->
+  <div id="scroll-progress-bar" class="fixed top-0 left-0 h-[2px] bg-primary z-[2000] w-0 transition-all duration-75 ease-out"></div>
 
   <!-- Fixed WebGL Background shader -->
   <div class="fixed inset-0 w-full h-full -z-10 opacity-100 pointer-events-none">

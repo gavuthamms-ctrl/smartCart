@@ -74,6 +74,114 @@ document.addEventListener("DOMContentLoaded", () => {
   scrollElements.forEach(el => {
     observer.observe(el);
   });
+
+  // Self-Hiding Sticky Header
+  let lastScrollY = window.scrollY;
+  const header = document.querySelector("header");
+  window.addEventListener("scroll", () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!header) return;
+    const currentScrollY = window.scrollY;
+    const scrollDelta = currentScrollY - lastScrollY;
+    if (currentScrollY > 80 && scrollDelta > 10) {
+      header.classList.add("nav-hidden");
+    } else if (scrollDelta < -10) {
+      header.classList.remove("nav-hidden");
+    }
+    lastScrollY = currentScrollY;
+  }, { passive: true });
+
+  // Scroll Progress Bar
+  const progressBar = document.getElementById("scroll-progress-bar");
+  window.addEventListener("scroll", () => {
+    if (!progressBar) return;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const scrollPct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+    progressBar.style.width = `${scrollPct}%`;
+  }, { passive: true });
+
+  // Hero Parallax (Desktop Only, Reduced Motion Respecting)
+  let tickingParallax = false;
+  window.addEventListener("scroll", () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (!tickingParallax) {
+      window.requestAnimationFrame(() => {
+        const heroSlides = document.querySelectorAll(".hero-slide");
+        heroSlides.forEach(slide => {
+          const rect = slide.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            const scrolled = window.scrollY;
+            slide.style.backgroundPositionY = `${50 + (scrolled * 0.15)}%`;
+          }
+        });
+        tickingParallax = false;
+      });
+      tickingParallax = true;
+    }
+  }, { passive: true });
+
+  // Magnetic CTA Buttons Setup
+  function initMagneticButtons() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+    const setupMagnetic = () => {
+      const btns = document.querySelectorAll(".btn-magnetic");
+      btns.forEach(btn => {
+        if (btn.dataset.magneticInited) return;
+        btn.dataset.magneticInited = "true";
+
+        btn.addEventListener("mousemove", (e) => {
+          const rect = btn.getBoundingClientRect();
+          const x = e.clientX - rect.left - rect.width / 2;
+          const y = e.clientY - rect.top - rect.height / 2;
+          const dx = Math.min(Math.max(x * 0.2, -8), 8);
+          const dy = Math.min(Math.max(y * 0.2, -8), 8);
+          btn.style.transform = `translate(${dx}px, ${dy}px)`;
+        });
+
+        btn.addEventListener("mouseleave", () => {
+          btn.style.transform = "translate(0px, 0px)";
+        });
+      });
+    };
+
+    setupMagnetic();
+    const obs = new MutationObserver(setupMagnetic);
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+  initMagneticButtons();
+
+  // Exit Transitions
+  function initExitTransitions() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    document.addEventListener("click", (e) => {
+      const anchor = e.target.closest("a");
+      if (!anchor) return;
+
+      const href = anchor.getAttribute("href");
+      if (!href) return;
+
+      // Skip non-navigational clicks
+      if (href.startsWith("#") || href.startsWith("javascript:") || anchor.getAttribute("target") === "_blank" || anchor.hasAttribute("download")) {
+        return;
+      }
+
+      // Only intercept internal links
+      const isExternal = href.startsWith("http") && !href.startsWith(window.location.origin);
+      if (isExternal) return;
+
+      e.preventDefault();
+      document.body.classList.add("page-exiting");
+
+      setTimeout(() => {
+        window.location.href = href;
+      }, 200);
+    });
+  }
+  initExitTransitions();
 });
 
 // Helper for dynamically rendered lists/elements (e.g. products rendered via JS)
@@ -131,4 +239,36 @@ window.registerScrollReveal = (container) => {
   }, observerOptions);
 
   observer.observe(container);
+};
+
+// Global Skeletons and Button Loading helpers
+window.showProductSkeletons = (container, count = 8) => {
+  if (!container) return;
+  let html = "";
+  for (let i = 0; i < count; i++) {
+    html += `
+      <div class="product-card skeleton" style="height: 410px; width: 240px; pointer-events: none; opacity: 0.85; border: none; box-shadow: none;">
+        <div style="width: 100%; height: 160px; background: rgba(0,0,0,0.05); border-radius: 12px; margin-bottom: 12px;"></div>
+        <div style="width: 80%; height: 16px; background: rgba(0,0,0,0.05); border-radius: 4px; margin-bottom: 8px;"></div>
+        <div style="width: 50%; height: 12px; background: rgba(0,0,0,0.05); border-radius: 4px; margin-bottom: 16px;"></div>
+        <div style="width: 60%; height: 20px; background: rgba(0,0,0,0.05); border-radius: 4px; margin-bottom: 16px;"></div>
+        <div style="width: 100%; height: 48px; background: rgba(0,0,0,0.05); border-radius: 24px;"></div>
+      </div>
+    `;
+  }
+  container.innerHTML = html;
+};
+
+window.setButtonLoading = (btn, text = "Processing...") => {
+  if (!btn) return;
+  btn.disabled = true;
+  btn.dataset.originalText = btn.innerHTML;
+  btn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2 align-middle"></span><span>${text}</span>`;
+};
+
+window.setButtonLoaded = (btn) => {
+  if (!btn || !btn.dataset.originalText) return;
+  btn.innerHTML = btn.dataset.originalText;
+  btn.disabled = false;
+  delete btn.dataset.originalText;
 };

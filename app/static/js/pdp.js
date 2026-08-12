@@ -27,6 +27,8 @@ async function loadProductDetails(slug) {
     }
 
     // Display components
+    const skeleton = document.getElementById("pdp-skeleton");
+    if (skeleton) skeleton.style.display = "none";
     document.getElementById("pdp-container").style.display = "grid";
     
     // Render breadcrumbs
@@ -71,6 +73,8 @@ async function loadProductDetails(slug) {
 
   } catch (err) {
     console.error("Failed to load PDP detail:", err);
+    const skeleton = document.getElementById("pdp-skeleton");
+    if (skeleton) skeleton.style.display = "none";
     document.getElementById("pdp-container").innerHTML = `
       <div class="glass-panel" style="padding: 40px; text-align: center; width: 100%;">
         <h3>Product Not Found</h3>
@@ -130,19 +134,38 @@ window.selectVariant = (variantId) => {
 function updateVariantView() {
   if (!currentVariant) return;
 
-  // Swap Prices & Discount badge
+  // Swap Prices & Discount badge with Roll transition
   const sellPrice = currentProduct.selling_price;
   const mrp = currentProduct.mrp;
   
-  document.getElementById("pdp-selling-price").textContent = `₹${sellPrice}`;
-  if (mrp > sellPrice) {
-    document.getElementById("pdp-mrp").textContent = `₹${mrp}`;
-    document.getElementById("pdp-mrp").style.display = "inline";
-    document.getElementById("pdp-discount").textContent = `${currentProduct.discount_percent}% OFF`;
-    document.getElementById("pdp-discount").style.display = "inline-block";
-  } else {
-    document.getElementById("pdp-mrp").style.display = "none";
-    document.getElementById("pdp-discount").style.display = "none";
+  const sellPriceEl = document.getElementById("pdp-selling-price");
+  if (sellPriceEl) {
+    if (window.rollTransition) {
+      window.rollTransition(sellPriceEl, `₹${sellPrice}`);
+    } else {
+      sellPriceEl.textContent = `₹${sellPrice}`;
+    }
+  }
+
+  const mrpEl = document.getElementById("pdp-mrp");
+  if (mrpEl) {
+    if (mrp > sellPrice) {
+      if (window.rollTransition) {
+        window.rollTransition(mrpEl, `₹${mrp}`);
+      } else {
+        mrpEl.textContent = `₹${mrp}`;
+      }
+      mrpEl.style.display = "inline";
+      const discEl = document.getElementById("pdp-discount");
+      if (discEl) {
+        discEl.textContent = `${currentProduct.discount_percent}% OFF`;
+        discEl.style.display = "inline-block";
+      }
+    } else {
+      mrpEl.style.display = "none";
+      const discEl = document.getElementById("pdp-discount");
+      if (discEl) discEl.style.display = "none";
+    }
   }
 
   // Gallery view swap
@@ -180,10 +203,22 @@ function updateVariantView() {
 }
 
 window.swapGalleryImage = (src, thumbEl) => {
-  document.getElementById("pdp-main-img").src = src;
+  const mainImg = document.getElementById("pdp-main-img");
+  if (!mainImg) return;
+  
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    mainImg.src = src;
+  } else {
+    mainImg.classList.add("fade-out");
+    setTimeout(() => {
+      mainImg.src = src;
+      mainImg.classList.remove("fade-out");
+    }, 200);
+  }
+
   const thumbs = document.querySelectorAll(".thumb-item");
   thumbs.forEach(t => t.classList.remove("active"));
-  thumbEl.classList.add("active");
+  if (thumbEl) thumbEl.classList.add("active");
 };
 
 // ==========================================
@@ -311,9 +346,10 @@ window.checkDeliveryEstimate = async () => {
 // ==========================================
 // ACTION AND CTA BUTTON BINDINGS
 // ==========================================
-window.handleAddToCartClick = async () => {
+window.handleAddToCartClick = async (e) => {
   if (window.Cart && currentProduct && currentVariant) {
-    await window.Cart.addToCart(currentProduct.id, currentVariant.id, 1, false);
+    const btn = e ? e.currentTarget : document.querySelector('#pdp-action-buttons button');
+    await window.Cart.addToCart(currentProduct.id, currentVariant.id, 1, false, btn);
   }
 };
 

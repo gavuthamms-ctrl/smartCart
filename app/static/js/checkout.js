@@ -97,10 +97,23 @@ window.selectAddress = (id) => {
 };
 
 function renderSummaryTotals(totals) {
-  document.getElementById("sum-subtotal").textContent = `₹${totals.subtotal}`;
-  document.getElementById("sum-discount").textContent = `-₹${totals.discount_total}`;
-  document.getElementById("sum-delivery").textContent = totals.delivery_fee > 0 ? `₹${totals.delivery_fee}` : "FREE";
-  document.getElementById("sum-total").textContent = `₹${totals.total}`;
+  const fields = [
+    { id: "sum-subtotal", val: `₹${totals.subtotal}` },
+    { id: "sum-discount", val: `-₹${totals.discount_total}` },
+    { id: "sum-delivery", val: totals.delivery_fee > 0 ? `₹${totals.delivery_fee}` : "FREE" },
+    { id: "sum-total", val: `₹${totals.total}` }
+  ];
+  fields.forEach(f => {
+    const el = document.getElementById(f.id);
+    if (el) {
+      const prevVal = el.textContent;
+      if (prevVal !== f.val) {
+        el.textContent = f.val;
+        el.classList.add("highlight-flash");
+        setTimeout(() => el.classList.remove("highlight-flash"), 400);
+      }
+    }
+  });
 }
 
 function renderSummaryItems(items) {
@@ -250,9 +263,17 @@ window.applyCoupon = async () => {
   const code = input.value.trim().toUpperCase();
 
   errSpan.textContent = "";
+  
+  // Clean validation states
+  input.classList.remove("shake-input");
+  const oldBadge = document.getElementById("coupon-success-badge");
+  if (oldBadge) oldBadge.remove();
 
   if (!code) {
+    errSpan.style.color = "var(--error)";
     errSpan.textContent = "Please enter a coupon code.";
+    input.classList.add("shake-input");
+    setTimeout(() => input.classList.remove("shake-input"), 300);
     return;
   }
 
@@ -266,9 +287,21 @@ window.applyCoupon = async () => {
     // Show discount confirmation
     errSpan.style.color = "var(--accent-secondary)";
     errSpan.textContent = `Coupon "${res.coupon_code}" applied! Save ₹${res.discount_applied}`;
+    
+    // Show green checkmark micro-badge next to coupon input
+    const badge = document.createElement("span");
+    badge.id = "coupon-success-badge";
+    badge.className = "material-symbols-outlined text-green-600 scale-in-active ml-2 align-middle";
+    badge.style.fontSize = "20px";
+    badge.textContent = "check_circle";
+    input.parentNode.appendChild(badge);
   } catch (err) {
     errSpan.style.color = "var(--error)";
     errSpan.textContent = err.message || "Invalid coupon code.";
+    
+    // Shake input
+    input.classList.add("shake-input");
+    setTimeout(() => input.classList.remove("shake-input"), 300);
   }
 };
 
